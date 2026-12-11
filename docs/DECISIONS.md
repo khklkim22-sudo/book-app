@@ -4,9 +4,10 @@
 
 | 날짜 | 결정 | 이유 | 고려한 대안 | 상태 |
 | --- | --- | --- | --- | --- |
+| 2026-12-11 | shadcn/ui는 현재 기본 설정(base-nova)으로 초기화: 부속 라이브러리를 @base-ui/react·cn·shadcn으로 변경(clsx·tailwind-merge 대신 cn) | 최신 shadcn 기본값이고 공식 문서 예시가 이 기준. 모두 shadcn 팀·부품 동작에 필요한 부속 | Radix 뼈대(radix-ui), 초기화 보류 | 유지 |
 | 2026-12-11 | 프로젝트 폴더를 OneDrive 밖(C:\dev\book-app)으로 이동 | node_modules 수만 개 파일의 동기화 지연·파일 잠금 오류 방지. 백업은 GitHub가 맡음 | OneDrive 안에 그대로 두기 | 유지 |
 | 2026-12-11 | 앱 코드는 src/ 폴더에 둠 | 맨 위 폴더의 docs/·supabase/와 코드를 나눠 찾기 쉽게 | 맨 위 폴더에 app/ 바로 두기 | 유지 |
-| 2026-12-11 | shadcn/ui 부속 라이브러리(clsx, tailwind-merge, class-variance-authority, tw-animate-css) 허용 | shadcn/ui 부품이 동작하는 데 필요한 작은 도구 | shadcn/ui 미사용 | 유지 |
+| 2026-12-11 | shadcn/ui 부속 라이브러리(clsx, tailwind-merge, class-variance-authority, tw-animate-css) 허용 | shadcn/ui 부품이 동작하는 데 필요한 작은 도구 | shadcn/ui 미사용 | 변경됨 |
 | 2026-12-11 | Supabase URL과 공개 키만 NEXT_PUBLIC_(브라우저 공개), Supabase 비밀 키·카카오·Anthropic·OpenAI 키는 서버 전용 | 브라우저에서 로그인 상태를 쓰려면 URL이 필요하고, URL은 비밀 값이 아님. 데이터는 RLS가 지킴 | URL도 서버 전용(로그인 상태를 서버에서만 처리) | 유지 |
 | 2026-12-11 | 화면 기술: TypeScript + Tailwind CSS + shadcn/ui + lucide-react(아이콘) | 개발절차 권장 구성, 자료가 많음. shadcn/ui 코드는 프로젝트에 복사되어 UI.md 값으로 고칠 수 있고, lucide는 선형 SVG라 UI.md 규칙과 맞음 | JavaScript, CSS 직접 작성, 부품·아이콘 직접 제작 | 유지 |
 | 2026-12-11 | PRD 구현 순서: 초기 설정+첫 배포 → 공통 부품 → F1 → F2 → F3 → F4 → F5 | 바탕이 되는 기능(로그인·데이터)을 먼저, 첫 화면 뒤 바로 배포해 배포 문제를 일찍 발견 | 기능 먼저 만들고 배포는 마지막에 | 유지 |

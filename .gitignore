@@ -27,3 +27,10 @@ desktop.ini
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
+
+# create-next-app 기본 항목 중 추가
+/.pnp
+.pnp.*
+/coverage
+*.pem
+.pnpm-debug.log*

@@ -1,12 +1,11 @@
 # PROGRESS
 
 ## 현재 단계
-- 0~3단계 문서 준비 완료. 구현 시작 전
+- 초기 설정 + 첫 배포 진행 중. Next.js 프로젝트 초기 설정 완료
 
 ## 다음 단계
-- PRD 체크리스트 '초기 설정 + 첫 배포'의 첫 항목: Next.js 프로젝트 초기 설정 (TECH_STACK.md 기준)
-  - 계획 확정(2026-12-11): 폴더가 비어 있지 않으므로 임시 폴더에서 create-next-app(TS, Tailwind, ESLint, App Router, src/, @/*, npm, 설치·git 생략) → 파일 옮기기(.gitignore는 병합, CLAUDE.md 덮어쓰기 금지) → npm install → shadcn init(부품 추가 없음) → dev·build·lint 확인 → 문서 갱신 → `chore: Next.js 프로젝트 초기 설정`
-  - [ ] 먼저 프로젝트 폴더를 C:\dev\book-app 으로 옮기고 그 폴더에서 Claude Code 다시 열기 (DECISIONS.md)
+- PRD 체크리스트 '초기 설정 + 첫 배포'의 둘째 항목: Supabase 프로젝트 연결, .env / .env.example
+  - 시작 전 필요: 아래 'Supabase 프로젝트 만들기'
 - 시작 전에 직접 할 일
   - [ ] GitHub private 저장소 만들고 주소 알려주기 → 연결·push
   - [ ] Supabase 프로젝트 만들기 (Supabase 연결 항목 전에)
@@ -20,8 +19,17 @@
 - TECH_STACK.md 질문 Q3~Q4
 
 ## 완료
+- 2026-12-11 Next.js 16.5.1 프로젝트 초기 설정(TS, Tailwind 4, ESLint, App Router, src/, @/*) + shadcn/ui 초기화(base-nova, 부품 추가 없음). dev·build·lint 확인
+- 2026-12-11 프로젝트 폴더를 C:\dev\book-app 으로 이동
 - 2026-12-11 로컬 Git 저장소(main), .gitignore, 첫 커밋
 - 2026-12-11 DECISIONS.md 저장소용 정리, PRD.md·UI.md·TECH_STACK.md·.env.example·CLAUDE.md 작성
+
+## 참고 (초기 설정에서 알게 된 것)
+- Next.js 16은 Tailwind를 PostCSS 대신 Turbopack 설정(next.config.ts)으로 연결한다. tailwind.config 파일 없음, 테마는 src/app/globals.css의 @theme에 등록
+- next.config.ts에 cacheComponents·partialPrefetching이 기본으로 켜져 있음
+- AGENTS.md는 Next.js가 자동으로 만들고 `next dev` 때 다시 써넣는 파일(AI 도구용 안내). 지우지 않고 커밋해 둠
+- shadcn init은 button 부품을 자동으로 만들지만, 계획대로 지움(부품은 '공통 부품' 단계에서 UI.md 기준으로 추가)
+- npm install 때 나오는 'ERESOLVE overriding peer dependency' 경고는 버전 호환 안내라 무시해도 됨
 
 ## 해결한 오류
 - (아직 없음)

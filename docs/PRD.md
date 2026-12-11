@@ -173,7 +173,7 @@ Supabase(PostgreSQL) 기준. 사용자 계정은 Supabase Auth의 auth.users가 
 ## 7. 구현 체크리스트
 
 초기 설정 + 첫 배포
-- [ ] Next.js 프로젝트 초기 설정 (TECH_STACK.md 기준)
+- [x] Next.js 프로젝트 초기 설정 (TECH_STACK.md 기준)
 - [ ] Supabase 프로젝트 연결, .env / .env.example
 - [ ] 첫 화면 하나 띄우고 Vercel 첫 배포, 휴대폰에서 배포 주소 확인
 

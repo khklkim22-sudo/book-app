@@ -7,12 +7,12 @@
 
 | 구분 | 선택 | 버전 | 선택 이유 | 고려한 대안 |
 | --- | --- | --- | --- | --- |
-| 언어 | TypeScript | (설치 후 기록) | 실행 전에 오류를 잡아줌 | JavaScript |
-| 프레임워크 | Next.js (App Router) | (설치 후 기록) | 자료가 많고 Vercel 배포가 쉬움. 화면과 서버 기능(API 키를 숨기는 서버 코드)을 한 프로젝트에서 | - |
-| 스타일 | Tailwind CSS | (설치 후 기록) | UI.md의 색·글꼴 이름을 테마로 등록 | CSS 직접 작성 |
-| 화면 부품 | shadcn/ui | (설치 후 기록) | 버튼·입력창·확인창 등 기본 부품, 코드가 내 프로젝트에 복사되어 UI.md 값으로 고칠 수 있음 | 직접 제작 |
-| shadcn/ui 부속 | clsx, tailwind-merge, class-variance-authority, tw-animate-css | (설치 후 기록) | shadcn/ui 초기화 때 함께 설치, 부품 스타일 합치기·애니메이션 | - |
-| 아이콘 | lucide-react | (설치 후 기록) | shadcn/ui 기본 아이콘, 선형(stroke) SVG라 UI.md 규칙과 맞음 | 직접 SVG |
+| 언어 | TypeScript | 5.9.3 | 실행 전에 오류를 잡아줌 | JavaScript |
+| 프레임워크 | Next.js (App Router) | 16.5.1 (React 19.3.1) | 자료가 많고 Vercel 배포가 쉬움. 화면과 서버 기능(API 키를 숨기는 서버 코드)을 한 프로젝트에서 | - |
+| 스타일 | Tailwind CSS | 4.3.3 (@tailwindcss/turbopack 4.3.3, 설정 파일 없이 globals.css에서 테마 등록) | UI.md의 색·글꼴 이름을 테마로 등록 | CSS 직접 작성 |
+| 화면 부품 | shadcn/ui | shadcn 4.24.1 (스타일 base-nova, 기본색 neutral) | 버튼·입력창·확인창 등 기본 부품, 코드가 내 프로젝트에 복사되어 UI.md 값으로 고칠 수 있음 | 직접 제작 |
+| shadcn/ui 부속 | @base-ui/react, cn, class-variance-authority, tw-animate-css | @base-ui/react 1.9.0, cn 0.5.2, class-variance-authority 0.7.1, tw-animate-css 1.4.0 | shadcn/ui 초기화 때 함께 설치. @base-ui/react=부품 동작 뼈대, cn=클래스 합치기(clsx+tailwind-merge 대체), 나머지=부품 스타일·애니메이션 | radix-ui 뼈대, clsx+tailwind-merge |
+| 아이콘 | lucide-react | 1.90.0 | shadcn/ui 기본 아이콘, 선형(stroke) SVG라 UI.md 규칙과 맞음 | 직접 SVG |
 | 글꼴 | Noto Sans KR (next/font/google) | - | UI.md 글꼴, 직접 파일을 받지 않고 Next.js 기능으로 불러옴 | 글꼴 파일 직접 포함 |
 | DB | Supabase (PostgreSQL) | (생성 시 기록) | 관리 화면 중심, RLS로 "내 데이터는 나만", 로그인과 같은 곳에서 관리 | Neon |
 | 로그인 | Supabase Auth (카카오·구글) | - | 카카오 로그인 공식 지원 | Neon Auth(카카오 지원 확인 필요), 별도 로그인 서비스 |
