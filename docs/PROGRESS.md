@@ -5,6 +5,8 @@
 
 ## 다음 단계
 - PRD 체크리스트 '초기 설정 + 첫 배포'의 첫 항목: Next.js 프로젝트 초기 설정 (TECH_STACK.md 기준)
+  - 계획 확정(2026-12-11): 폴더가 비어 있지 않으므로 임시 폴더에서 create-next-app(TS, Tailwind, ESLint, App Router, src/, @/*, npm, 설치·git 생략) → 파일 옮기기(.gitignore는 병합, CLAUDE.md 덮어쓰기 금지) → npm install → shadcn init(부품 추가 없음) → dev·build·lint 확인 → 문서 갱신 → `chore: Next.js 프로젝트 초기 설정`
+  - [ ] 먼저 프로젝트 폴더를 C:\dev\book-app 으로 옮기고 그 폴더에서 Claude Code 다시 열기 (DECISIONS.md)
 - 시작 전에 직접 할 일
   - [ ] GitHub private 저장소 만들고 주소 알려주기 → 연결·push
   - [ ] Supabase 프로젝트 만들기 (Supabase 연결 항목 전에)
