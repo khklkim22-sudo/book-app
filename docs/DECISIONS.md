@@ -4,6 +4,8 @@
 
 | 날짜 | 결정 | 이유 | 고려한 대안 | 상태 |
 | --- | --- | --- | --- | --- |
+| 2026-12-11 | Supabase URL과 공개 키만 NEXT_PUBLIC_(브라우저 공개), Supabase 비밀 키·카카오·Anthropic·OpenAI 키는 서버 전용 | 브라우저에서 로그인 상태를 쓰려면 URL이 필요하고, URL은 비밀 값이 아님. 데이터는 RLS가 지킴 | URL도 서버 전용(로그인 상태를 서버에서만 처리) | 유지 |
+| 2026-12-11 | 화면 기술: TypeScript + Tailwind CSS + shadcn/ui + lucide-react(아이콘) | 개발절차 권장 구성, 자료가 많음. shadcn/ui 코드는 프로젝트에 복사되어 UI.md 값으로 고칠 수 있고, lucide는 선형 SVG라 UI.md 규칙과 맞음 | JavaScript, CSS 직접 작성, 부품·아이콘 직접 제작 | 유지 |
 | 2026-12-11 | PRD 구현 순서: 초기 설정+첫 배포 → 공통 부품 → F1 → F2 → F3 → F4 → F5 | 바탕이 되는 기능(로그인·데이터)을 먼저, 첫 화면 뒤 바로 배포해 배포 문제를 일찍 발견 | 기능 먼저 만들고 배포는 마지막에 | 유지 |
 | 2026-12-11 | 모든 데이터 테이블에 user_id를 두고 Supabase RLS로 본인 데이터만 읽고 쓰게 함 | 기획안 규칙 "내 데이터는 나만 본다"를 DB 단계에서 보장 | 앱 코드에서만 거르기 | 유지 |
 | 2026-12-11 | .env(비밀 값)와 .claude/settings.local.json(개인 설정)은 커밋하지 않음. .env.example은 커밋 | 비밀 값 유출 방지, 개인 설정 분리 | - | 유지 |
@@ -55,4 +57,4 @@
 - [ ] 0단계 설치(VS Code, Git, Node.js LTS, Claude Code)와 GitHub 저장소(private) — 설치와 로컬 저장소는 완료, GitHub 저장소 연결 남음
 - [ ] 템플릿 형식의 기획안.md 작성 → 프로젝트 지식과 저장소 docs/에 저장 — 저장소 docs/에는 있음
 - [ ] Anthropic·OpenAI 콘솔 월 사용 한도 설정
-- [ ] 환경변수 이름 확정: Supabase URL·키, ANTHROPIC_API_KEY, OPENAI_API_KEY, 카카오 REST API 키 (모두 서버 전용, NEXT_PUBLIC_ 금지. Supabase 공개 키 제외)
+- [ ] 환경변수 이름 확정: Supabase URL·키, ANTHROPIC_API_KEY, OPENAI_API_KEY, 카카오 REST API 키 (모두 서버 전용, NEXT_PUBLIC_ 금지. Supabase URL·공개 키 제외) — TECH_STACK.md와 .env.example에 이름 정리됨, Supabase 초기 설정 때 최종 확인

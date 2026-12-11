@@ -73,7 +73,7 @@
 
 ## 질문
 
-- Q1. TypeScript, Tailwind CSS, shadcn/ui, lucide-react는 개발절차의 권장 구성을 따른 것이다. 이대로 확정하는가? (확정하면 DECISIONS.md에 기록)
-- Q2. DECISIONS.md의 "Supabase URL·키 모두 서버 전용, Supabase 공개 키 제외"와 이 문서는 Supabase URL도 공개(NEXT_PUBLIC_)로 둔다. 브라우저에서 로그인 상태를 쓰려면 URL이 필요해서다. 이렇게 고쳐도 되는가?
+- ~~Q1. TypeScript, Tailwind CSS, shadcn/ui, lucide-react 확정 여부~~ → 확정 (DECISIONS.md 2026-12-11)
+- ~~Q2. Supabase URL 공개(NEXT_PUBLIC_) 여부~~ → URL·공개 키만 공개로 확정 (DECISIONS.md 2026-12-11)
 - Q3. 테이블 변경(마이그레이션)을 Supabase CLI로 할지, 관리 화면 SQL 편집기에서 실행한 SQL을 파일로 저장할지? CLI는 설치가 하나 더 필요하다
 - Q4. 사진 문장 추출 하루 사용 횟수 제한(PRD Q10)이 정해지면 그 값을 어디에 둘지(코드 상수 / DB)
