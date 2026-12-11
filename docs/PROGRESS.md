@@ -7,7 +7,6 @@
 - PRD 체크리스트 '초기 설정 + 첫 배포'의 둘째 항목: Supabase 프로젝트 연결, .env / .env.example
   - 시작 전 필요: 아래 'Supabase 프로젝트 만들기'
 - 시작 전에 직접 할 일
-  - [ ] GitHub private 저장소 만들고 주소 알려주기 → 연결·push
   - [ ] Supabase 프로젝트 만들기 (Supabase 연결 항목 전에)
   - [ ] Vercel 가입 (첫 배포 항목 전에)
   - [ ] Anthropic·OpenAI 콘솔 월 사용 한도 설정
@@ -19,6 +18,7 @@
 - TECH_STACK.md 질문 Q3~Q4
 
 ## 완료
+- 2026-12-11 GitHub private 저장소(khklkim22-sudo/book-app) 연결, main push
 - 2026-12-11 Next.js 16.5.1 프로젝트 초기 설정(TS, Tailwind 4, ESLint, App Router, src/, @/*) + shadcn/ui 초기화(base-nova, 부품 추가 없음). dev·build·lint 확인
 - 2026-12-11 프로젝트 폴더를 C:\dev\book-app 으로 이동
 - 2026-12-11 로컬 Git 저장소(main), .gitignore, 첫 커밋
