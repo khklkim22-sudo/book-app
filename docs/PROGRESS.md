@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## 현재 단계
-- 초기 설정 + 첫 배포 진행 중. Next.js 초기 설정, Supabase 연결 완료
+- 초기 설정 + 첫 배포 진행 중. Next.js 초기 설정, Supabase 연결 완료. 임시 첫 화면 완료, Vercel 연결 중
 
 ## 다음 단계
 - PRD 체크리스트 '초기 설정 + 첫 배포'의 셋째 항목: 첫 화면 하나 띄우고 Vercel 첫 배포, 휴대폰에서 배포 주소 확인
@@ -9,7 +9,7 @@
 - 시작 전에 직접 할 일
   - [x] Supabase 프로젝트 만들기 (2026-12-12, 기존 프로젝트는 CSV로 백업 후 정리)
   - [ ] Supabase 비밀 키(sb_secret_)를 .env에 넣기 (F1 '계정 삭제' 전에. 2026-12-12 대시보드에서 못 찾아 비워 둠)
-  - [ ] Vercel 가입 (첫 배포 항목 전에)
+  - [x] Vercel 가입 (2026-12-12)
   - [ ] Anthropic·OpenAI 콘솔 월 사용 한도 설정
   - [ ] claude.ai 채팅 프로젝트: 설명에서 '(1주일)' 삭제, 지침 입력, 지식 베이스에 PRD·UI·TECH_STACK·DECISIONS·CLAUDE.md 올리기
 
