@@ -1,11 +1,11 @@
 # PROGRESS
 
 ## 현재 단계
-- F1 로그인 진행 중. profiles 테이블 완료, /login·카카오 로그인 코드 작성(실제 로그인 확인 대기)
+- F1 로그인 진행 중. profiles 테이블, /login·카카오 로그인 완료
 
 ## 다음 단계
-- PRD 체크리스트 'F1 로그인'의 둘째 항목: /login 화면, 카카오 로그인
-  - 시작 전 필요: PRD Q2(카카오 이메일 동의), Q3(닉네임 변경 가능 여부), UI.md Q6(로그인 화면 구성) 결정. 카카오 개발자 콘솔 앱 등록·Supabase Kakao 설정
+- PRD 체크리스트 'F1 로그인'의 셋째 항목: 구글 로그인
+  - 시작 전 필요: Google Cloud 콘솔에서 OAuth 클라이언트 만들기, Supabase Google 설정
 - 시작 전에 직접 할 일
   - [x] Supabase 프로젝트 만들기 (2026-12-12, 기존 프로젝트는 CSV로 백업 후 정리)
   - [ ] Supabase 비밀 키(sb_secret_)를 .env에 넣기 (F1 '계정 삭제' 전에. 2026-12-12 대시보드에서 못 찾아 비워 둠)
@@ -19,6 +19,7 @@
 - TECH_STACK.md 질문 Q4
 
 ## 완료
+- 2026-12-12 /login 화면 + 카카오 로그인: src/app/login, /auth/callback(코드→로그인 확정), src/proxy.ts(로그인 상태 새로 고침, getClaims), 임시 첫 화면에 'OO님으로 로그인됨'. 카카오 앱 비즈 앱 전환·동의항목 3개·Redirect URI 등록, Supabase Kakao·URL Configuration 설정. 배포 주소에서 카카오 로그인 성공 확인
 - 2026-12-12 profiles 테이블 + RLS(본인 행만 읽기·추가·수정·삭제), 가입 시 프로필 자동 생성 트리거(카카오·구글 이름→nickname), 계정 삭제 시 함께 삭제. SQL Editor에서 실행, 공개 키 조회로 테이블 존재·RLS 차단 확인
 - 2026-12-12 화면 상태 부품: Skeleton(회색 자리표시)·LoadingState·EmptyState(안내+다음 행동)·ErrorState(이유+다시 시도). /preview에서 전환해 확인. build·lint 확인
 - 2026-12-12 기본 부품: 버튼(주·보조·텍스트·위험, 로딩), 입력창(이름·오류 문구), 카드, 상단바 2종, 하단 탭, 하단 고정 버튼, 확인창, 알림 메시지(sonner). 앱 최대 폭 480px. 확인용 임시 화면 /preview, /preview/fixed (실제 화면이 생기면 삭제). UI.md Q3·Q4 결정. build·lint 확인
@@ -47,4 +48,6 @@
 - npm install 때 나오는 'ERESOLVE overriding peer dependency' 경고는 버전 호환 안내라 무시해도 됨
 
 ## 해결한 오류
-- (아직 없음)
+- 2026-12-12 카카오 KOE205(설정하지 않은 동의항목): Supabase가 account_email·profile_image·profile_nickname을 항상 요청함. 카카오 앱을 비즈 앱으로 전환(앱 아이콘 등록 후 가능)하고 동의항목 3개 모두 설정해서 해결
+- 2026-12-12 카카오 KOE006(등록하지 않은 리다이렉트 URI): Redirect URI는 키마다 따로 저장됨. Supabase Client ID에 넣은 키(REST API 키)와 같은 키 안에 https://oyaeyuwckfmwdkqusutk.supabase.co/auth/v1/callback 을 등록해서 해결
+- 참고: 카카오는 키·동의항목·Redirect URI를 로그인한 뒤에 검사하므로, 고쳤는지는 실제로 로그인해 봐야 알 수 있음
