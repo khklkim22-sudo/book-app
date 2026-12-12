@@ -77,5 +77,5 @@
 
 - ~~Q1. TypeScript, Tailwind CSS, shadcn/ui, lucide-react 확정 여부~~ → 확정 (DECISIONS.md 2026-12-11)
 - ~~Q2. Supabase URL 공개(NEXT_PUBLIC_) 여부~~ → URL·공개 키만 공개로 확정 (DECISIONS.md 2026-12-11)
-- Q3. 테이블 변경(마이그레이션)을 Supabase CLI로 할지, 관리 화면 SQL 편집기에서 실행한 SQL을 파일로 저장할지? CLI는 설치가 하나 더 필요하다
+- ~~Q3. 마이그레이션을 Supabase CLI로 할지, SQL 편집기 SQL을 파일로 저장할지?~~ → SQL Editor 실행 + supabase/migrations/ 파일로 확정 (DECISIONS.md 2026-12-12)
 - Q4. 사진 문장 추출 하루 사용 횟수 제한(PRD Q10)이 정해지면 그 값을 어디에 둘지(코드 상수 / DB)

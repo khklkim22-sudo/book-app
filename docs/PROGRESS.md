@@ -1,11 +1,11 @@
 # PROGRESS
 
 ## 현재 단계
-- 공통 부품(UI.md) 완료. 다음은 F1 로그인
+- F1 로그인 진행 중. profiles 테이블 완료
 
 ## 다음 단계
-- PRD 체크리스트 'F1 로그인'의 첫 항목: profiles 테이블 + RLS
-  - 시작 전 필요: TECH_STACK.md Q3(마이그레이션을 Supabase CLI로 할지, SQL 편집기 SQL을 파일로 저장할지) 결정
+- PRD 체크리스트 'F1 로그인'의 둘째 항목: /login 화면, 카카오 로그인
+  - 시작 전 필요: PRD Q2(카카오 이메일 동의), Q3(닉네임 변경 가능 여부), UI.md Q6(로그인 화면 구성) 결정. 카카오 개발자 콘솔 앱 등록·Supabase Kakao 설정
 - 시작 전에 직접 할 일
   - [x] Supabase 프로젝트 만들기 (2026-12-12, 기존 프로젝트는 CSV로 백업 후 정리)
   - [ ] Supabase 비밀 키(sb_secret_)를 .env에 넣기 (F1 '계정 삭제' 전에. 2026-12-12 대시보드에서 못 찾아 비워 둠)
@@ -16,9 +16,10 @@
 ## 결정이 남은 질문
 - PRD.md 8장 Q1~Q18 (구현에 바로 걸리는 것: Q4 전체 쪽수, Q9 사진 문장 저장 단위, Q11 날짜순 목록·검색 화면, Q13 '기록한 날' 기준)
 - UI.md 질문 Q6, Q8~Q9
-- TECH_STACK.md 질문 Q3~Q4
+- TECH_STACK.md 질문 Q4
 
 ## 완료
+- 2026-12-12 profiles 테이블 + RLS(본인 행만 읽기·추가·수정·삭제), 가입 시 프로필 자동 생성 트리거(카카오·구글 이름→nickname), 계정 삭제 시 함께 삭제. SQL Editor에서 실행, 공개 키 조회로 테이블 존재·RLS 차단 확인
 - 2026-12-12 화면 상태 부품: Skeleton(회색 자리표시)·LoadingState·EmptyState(안내+다음 행동)·ErrorState(이유+다시 시도). /preview에서 전환해 확인. build·lint 확인
 - 2026-12-12 기본 부품: 버튼(주·보조·텍스트·위험, 로딩), 입력창(이름·오류 문구), 카드, 상단바 2종, 하단 탭, 하단 고정 버튼, 확인창, 알림 메시지(sonner). 앱 최대 폭 480px. 확인용 임시 화면 /preview, /preview/fixed (실제 화면이 생기면 삭제). UI.md Q3·Q4 결정. build·lint 확인
 - 2026-12-12 테마 등록: src/app/globals.css에 UI.md 색 13개·글자 크기 6개(title, title-book, subtitle, stat, body, sub)·모서리 12px, shadcn 색 이름을 UI.md 색으로 연결, 글꼴 Noto Sans KR. UI.md Q1·Q2·Q5 결정 기록. build·lint 확인
@@ -31,6 +32,7 @@
 - 2026-12-11 DECISIONS.md 저장소용 정리, PRD.md·UI.md·TECH_STACK.md·.env.example·CLAUDE.md 작성
 
 ## 참고 (초기 설정에서 알게 된 것)
+- 마이그레이션 적용 방법: supabase/migrations/의 새 파일 내용을 Supabase SQL Editor에 붙여 넣고 Run. 이미 실행한 파일은 다시 실행하지 않는다(테이블이 이미 있다는 오류가 남)
 - 화면 상태: Next.js의 loading.tsx에는 LoadingState+Skeleton, error.tsx에는 ErrorState(onRetry에 reset)를 쓰면 된다
 - 하단 탭이나 하단 고정 버튼이 있는 화면은 내용 맨 아래에 pb-21(84px) 여백을 둬야 내용이 가려지지 않는다
 - 알림 메시지 띄우기: import { toast } from "sonner" 후 toast.success("저장했어요") / toast.error(...)

@@ -183,7 +183,7 @@ Supabase(PostgreSQL) 기준. 사용자 계정은 Supabase Auth의 auth.users가 
 - [x] 화면 상태 부품: 회색 자리표시, 빈 화면, 오류+다시 시도
 
 F1 로그인
-- [ ] profiles 테이블 + RLS
+- [x] profiles 테이블 + RLS
 - [ ] /login 화면, 카카오 로그인
 - [ ] 구글 로그인
 - [ ] 로그인 안 한 사용자 /login으로 이동
