@@ -31,8 +31,36 @@ export async function updateSession(request: NextRequest) {
 
   // createServerClient와 getClaims() 사이에 다른 코드를 넣지 말 것(공식 문서).
   // getClaims()가 만료된 로그인 토큰을 새로 고친다. getSession()은 믿지 말 것.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const loggedIn = Boolean(data?.claims?.sub);
+  const { pathname } = request.nextUrl;
 
-  // 로그인 안 한 사용자를 /login으로 보내는 기능은 PRD 'F1 로그인' 넷째 항목에서 추가한다.
+  // PRD F1 규칙: 로그인 안 했으면 /login으로, 로그인했는데 /login에 오면 첫 화면으로
+  if (!loggedIn && !isPublicPath(pathname)) {
+    return redirectWithCookies(request, "/login", supabaseResponse);
+  }
+  if (loggedIn && pathname === "/login") {
+    return redirectWithCookies(request, "/", supabaseResponse);
+  }
+
   return supabaseResponse;
+}
+
+// 로그인 없이 열 수 있는 주소: 로그인 화면, 카카오·구글에서 돌아오는 주소
+function isPublicPath(pathname: string) {
+  return pathname === "/login" || pathname.startsWith("/auth/");
+}
+
+// 다른 주소로 보낼 때도 새로 고친 로그인 쿠키·캐시 금지 헤더를 함께 넘긴다(공식 문서)
+function redirectWithCookies(request: NextRequest, path: string, from: NextResponse) {
+  const url = request.nextUrl.clone();
+  url.pathname = path;
+  url.search = "";
+  const response = NextResponse.redirect(url);
+  from.cookies.getAll().forEach((cookie) => response.cookies.set(cookie));
+  ["cache-control", "expires", "pragma"].forEach((key) => {
+    const value = from.headers.get(key);
+    if (value) response.headers.set(key, value);
+  });
+  return response;
 }
