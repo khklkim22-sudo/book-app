@@ -12,6 +12,7 @@
 | 스타일 | Tailwind CSS | 4.3.3 (@tailwindcss/turbopack 4.3.3, 설정 파일 없이 globals.css에서 테마 등록) | UI.md의 색·글꼴 이름을 테마로 등록 | CSS 직접 작성 |
 | 화면 부품 | shadcn/ui | shadcn 4.24.1 (스타일 base-nova, 기본색 neutral) | 버튼·입력창·확인창 등 기본 부품, 코드가 내 프로젝트에 복사되어 UI.md 값으로 고칠 수 있음 | 직접 제작 |
 | shadcn/ui 부속 | @base-ui/react, cn, class-variance-authority, tw-animate-css | @base-ui/react 1.9.0, cn 0.5.2, class-variance-authority 0.7.1, tw-animate-css 1.4.0 | shadcn/ui 초기화 때 함께 설치. @base-ui/react=부품 동작 뼈대, cn=클래스 합치기(clsx+tailwind-merge 대체), 나머지=부품 스타일·애니메이션 | radix-ui 뼈대, clsx+tailwind-merge |
+| 알림 메시지 | sonner | 2.0.8 | shadcn/ui 공식 알림(토스트) 부품, 화면 읽기 프로그램 지원. shadcn 기본의 next-themes(다크 모드)는 빼고 설치 | 직접 제작 |
 | 아이콘 | lucide-react | 1.90.0 | shadcn/ui 기본 아이콘, 선형(stroke) SVG라 UI.md 규칙과 맞음 | 직접 SVG |
 | 글꼴 | Noto Sans KR (next/font/google) | - | UI.md 글꼴, 직접 파일을 받지 않고 Next.js 기능으로 불러옴 | 글꼴 파일 직접 포함 |
 | DB | Supabase (PostgreSQL) | 프로젝트 book-app, 지역 Northeast Asia (Seoul), Free (2026-12-12 생성) | 관리 화면 중심, RLS로 "내 데이터는 나만", 로그인과 같은 곳에서 관리 | Neon |

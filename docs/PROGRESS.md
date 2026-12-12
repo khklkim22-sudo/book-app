@@ -1,11 +1,10 @@
 # PROGRESS
 
 ## 현재 단계
-- 공통 부품(UI.md) 진행 중. 테마 등록 완료
+- 공통 부품(UI.md) 진행 중. 테마 등록, 기본 부품 7개 완료
 
 ## 다음 단계
-- PRD 체크리스트 '공통 부품'의 둘째 항목: 버튼, 입력창, 카드, 상단바, 하단 탭, 확인창, 알림 메시지
-  - 시작 전 필요: UI.md 질문 Q3(카드 그림자), Q4(토스트 위치·시간) 결정
+- PRD 체크리스트 '공통 부품'의 셋째 항목: 화면 상태 부품(회색 자리표시, 빈 화면, 오류+다시 시도)
 - 시작 전에 직접 할 일
   - [x] Supabase 프로젝트 만들기 (2026-12-12, 기존 프로젝트는 CSV로 백업 후 정리)
   - [ ] Supabase 비밀 키(sb_secret_)를 .env에 넣기 (F1 '계정 삭제' 전에. 2026-12-12 대시보드에서 못 찾아 비워 둠)
@@ -15,10 +14,11 @@
 
 ## 결정이 남은 질문
 - PRD.md 8장 Q1~Q18 (구현에 바로 걸리는 것: Q4 전체 쪽수, Q9 사진 문장 저장 단위, Q11 날짜순 목록·검색 화면, Q13 '기록한 날' 기준)
-- UI.md 질문 Q3~Q4, Q6, Q8~Q9 (부품 전: Q3 카드 그림자, Q4 토스트 위치·시간)
+- UI.md 질문 Q6, Q8~Q9
 - TECH_STACK.md 질문 Q3~Q4
 
 ## 완료
+- 2026-12-12 기본 부품: 버튼(주·보조·텍스트·위험, 로딩), 입력창(이름·오류 문구), 카드, 상단바 2종, 하단 탭, 하단 고정 버튼, 확인창, 알림 메시지(sonner). 앱 최대 폭 480px. 확인용 임시 화면 /preview, /preview/fixed (실제 화면이 생기면 삭제). UI.md Q3·Q4 결정. build·lint 확인
 - 2026-12-12 테마 등록: src/app/globals.css에 UI.md 색 13개·글자 크기 6개(title, title-book, subtitle, stat, body, sub)·모서리 12px, shadcn 색 이름을 UI.md 색으로 연결, 글꼴 Noto Sans KR. UI.md Q1·Q2·Q5 결정 기록. build·lint 확인
 - 2026-12-12 Vercel 첫 배포: 임시 첫 화면("독서 기록", 앱 이름 미정이라 임시), 탭 제목·lang=ko, Vercel에 GitHub 저장소 연결·Supabase URL·공개 키 환경변수 등록, 휴대폰에서 배포 주소 확인. main에 push하면 자동 배포
 - 2026-12-12 Supabase 연결: 새 프로젝트(book-app, Seoul), @supabase/supabase-js·@supabase/ssr 설치, src/lib/supabase/client.ts·server.ts, .env에 URL·공개 키. 공개 키로 Supabase 응답 확인, build·lint 확인
@@ -29,6 +29,8 @@
 - 2026-12-11 DECISIONS.md 저장소용 정리, PRD.md·UI.md·TECH_STACK.md·.env.example·CLAUDE.md 작성
 
 ## 참고 (초기 설정에서 알게 된 것)
+- 하단 탭이나 하단 고정 버튼이 있는 화면은 내용 맨 아래에 pb-21(84px) 여백을 둬야 내용이 가려지지 않는다
+- 알림 메시지 띄우기: import { toast } from "sonner" 후 toast.success("저장했어요") / toast.error(...)
 - 테마 이름 쓰는 법: 색은 bg-bg·text-text·text-text-sub·bg-primary처럼, 글자 크기는 text-title·text-body·text-sub처럼. 간격은 Tailwind 기본(p-1=4px, p-2=8px, p-4=16px, p-5=20px …)을 쓰되 UI.md 목록(4~32px)에 있는 값만
 - Tailwind는 화면에서 쓴 테마 이름만 CSS에 넣는다. 아직 안 쓴 이름(progress 등)이 빌드 결과에 없는 것은 정상
 - Next.js 16은 Tailwind를 PostCSS 대신 Turbopack 설정(next.config.ts)으로 연결한다. tailwind.config 파일 없음, 테마는 src/app/globals.css의 @theme에 등록

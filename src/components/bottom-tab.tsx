@@ -1,0 +1,63 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { BookOpenIcon, HouseIcon, PlusIcon, UserIcon } from "lucide-react"
+import { cn } from "cn"
+
+const TABS = [
+  { href: "/", label: "홈", icon: HouseIcon, match: (p: string) => p === "/" },
+  {
+    href: "/library",
+    label: "서재",
+    icon: BookOpenIcon,
+    // 책 상세(/books/...)도 '서재' 탭 (UI.md 6장)
+    match: (p: string) => p.startsWith("/library") || p.startsWith("/books"),
+  },
+  { href: "/notes/new", label: "기록 추가", icon: PlusIcon, match: () => false, center: true },
+  { href: "/me", label: "내 정보", icon: UserIcon, match: (p: string) => p.startsWith("/me") },
+]
+
+// UI.md 5장 하단 탭: 높이 84px, 홈 / 서재 / (+) / 내 정보.
+// 이 탭이 있는 화면은 내용 아래에 pb-21(84px) 여백을 둔다
+function BottomTab() {
+  const pathname = usePathname()
+
+  return (
+    <nav
+      aria-label="주요 메뉴"
+      className="fixed inset-x-0 bottom-0 z-40 mx-auto h-21 max-w-app border-t border-border bg-surface"
+    >
+      <ul className="grid h-full grid-cols-4">
+        {TABS.map(({ href, label, icon: Icon, match, center }) => {
+          const active = match(pathname)
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex h-full flex-col items-center justify-start gap-1 pt-2 text-sub",
+                  active ? "font-bold text-primary" : "text-text-sub"
+                )}
+              >
+                {center ? (
+                  <span className="flex size-12 -translate-y-1.5 items-center justify-center rounded-full bg-primary text-surface active:bg-primary/80">
+                    <Icon className="size-6" aria-hidden />
+                  </span>
+                ) : (
+                  <span className="flex size-8 items-center justify-center">
+                    <Icon className="size-6" aria-hidden />
+                  </span>
+                )}
+                <span className={center ? "-mt-1.5" : undefined}>{label}</span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+  )
+}
+
+export { BottomTab }
