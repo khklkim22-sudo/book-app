@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## 현재 단계
-- F1 로그인 진행 중. profiles 테이블, /login·카카오·구글 로그인, 로그인 안 한 사용자 이동 완료
+- F1 로그인 진행 중. profiles 테이블, /login·카카오·구글 로그인, 로그인 안 한 사용자 이동 완료, /me·로그아웃 코드 작성(확인 대기)
 
 ## 다음 단계
 - PRD 체크리스트 'F1 로그인'의 다섯째 항목: /me 화면, 로그아웃
@@ -37,7 +37,7 @@
 ## 참고 (초기 설정에서 알게 된 것)
 - Supabase가 카카오에 요청하는 권한은 account_email·profile_image·profile_nickname(2026-12-12 authorize 주소로 확인). 카카오 동의항목에 없는 권한을 요청하면 KOE205 오류가 날 수 있음
 - 마이그레이션 적용 방법: supabase/migrations/의 새 파일 내용을 Supabase SQL Editor에 붙여 넣고 Run. 이미 실행한 파일은 다시 실행하지 않는다(테이블이 이미 있다는 오류가 남)
-- 화면 상태: Next.js의 loading.tsx에는 LoadingState+Skeleton, error.tsx에는 ErrorState(onRetry에 reset)를 쓰면 된다
+- 화면 상태: Next.js의 loading.tsx에는 LoadingState+Skeleton, error.tsx에는 ErrorState(onRetry에 retry)를 쓰면 된다. Next.js 16에서 error.tsx가 받는 이름은 reset이 아니라 retry
 - 하단 탭이나 하단 고정 버튼이 있는 화면은 내용 맨 아래에 pb-21(84px) 여백을 둬야 내용이 가려지지 않는다
 - 알림 메시지 띄우기: import { toast } from "sonner" 후 toast.success("저장했어요") / toast.error(...)
 - 테마 이름 쓰는 법: 색은 bg-bg·text-text·text-text-sub·bg-primary처럼, 글자 크기는 text-title·text-body·text-sub처럼. 간격은 Tailwind 기본(p-1=4px, p-2=8px, p-4=16px, p-5=20px …)을 쓰되 UI.md 목록(4~32px)에 있는 값만
