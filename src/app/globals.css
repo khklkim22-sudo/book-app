@@ -29,6 +29,9 @@
   /* 로그인 버튼 전용 색 (카카오 디자인 가이드) */
   --color-kakao: #fee500;
   --color-kakao-text: #000000d9;
+  /* 로그인 버튼 전용 색 (구글 브랜드 가이드, 바탕은 surface) */
+  --color-google-border: #747775;
+  --color-google-text: #1f1f1f;
 
   /* shadcn/ui 부품이 쓰는 이름 → 위 UI.md 색으로 연결 */
   --color-background: var(--color-bg);
