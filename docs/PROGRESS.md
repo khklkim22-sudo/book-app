@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## 현재 단계
-- F1 로그인 진행 중. profiles 테이블 완료
+- F1 로그인 진행 중. profiles 테이블 완료, /login·카카오 로그인 코드 작성(실제 로그인 확인 대기)
 
 ## 다음 단계
 - PRD 체크리스트 'F1 로그인'의 둘째 항목: /login 화면, 카카오 로그인
@@ -32,6 +32,7 @@
 - 2026-12-11 DECISIONS.md 저장소용 정리, PRD.md·UI.md·TECH_STACK.md·.env.example·CLAUDE.md 작성
 
 ## 참고 (초기 설정에서 알게 된 것)
+- Supabase가 카카오에 요청하는 권한은 account_email·profile_image·profile_nickname(2026-12-12 authorize 주소로 확인). 카카오 동의항목에 없는 권한을 요청하면 KOE205 오류가 날 수 있음
 - 마이그레이션 적용 방법: supabase/migrations/의 새 파일 내용을 Supabase SQL Editor에 붙여 넣고 Run. 이미 실행한 파일은 다시 실행하지 않는다(테이블이 이미 있다는 오류가 남)
 - 화면 상태: Next.js의 loading.tsx에는 LoadingState+Skeleton, error.tsx에는 ErrorState(onRetry에 reset)를 쓰면 된다
 - 하단 탭이나 하단 고정 버튼이 있는 화면은 내용 맨 아래에 pb-21(84px) 여백을 둬야 내용이 가려지지 않는다
