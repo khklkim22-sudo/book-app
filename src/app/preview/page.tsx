@@ -4,10 +4,12 @@
 import Link from "next/link"
 import { useState } from "react"
 import { toast } from "sonner"
+import { BookOpenIcon } from "lucide-react"
 
 import { BottomTab } from "@/components/bottom-tab"
 import { Card } from "@/components/card"
 import { ConfirmDialog } from "@/components/confirm-dialog"
+import { EmptyState, ErrorState, LoadingState, Skeleton } from "@/components/screen-states"
 import { TextField } from "@/components/text-field"
 import { BackTopBar } from "@/components/top-bar"
 import { Button } from "@/components/ui/button"
@@ -17,6 +19,15 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 export default function PreviewPage() {
   const [loading, setLoading] = useState(false)
   const [page, setPage] = useState("")
+  const [screen, setScreen] = useState<"loading" | "empty" | "error">("loading")
+  const [retrying, setRetrying] = useState(false)
+
+  async function fakeRetry() {
+    setRetrying(true)
+    await wait(1500)
+    setRetrying(false)
+    setScreen("loading")
+  }
   const pageNum = Number(page)
   const pageError =
     page !== "" && (!Number.isInteger(pageNum) || pageNum < 0 || pageNum > 280)
@@ -99,6 +110,44 @@ export default function PreviewPage() {
         <Button variant="secondary" onClick={() => toast.error("저장하지 못했어요. 다시 시도해 주세요")}>
           오류 알림 띄우기
         </Button>
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-subtitle">화면 상태</h2>
+        <div className="flex gap-2">
+          {(["loading", "empty", "error"] as const).map((s) => (
+            <Button
+              key={s}
+              size="text"
+              variant={screen === s ? "primary" : "secondary"}
+              className="flex-1"
+              onClick={() => setScreen(s)}
+            >
+              {{ loading: "로딩", empty: "빈 화면", error: "오류" }[s]}
+            </Button>
+          ))}
+        </div>
+        <Card>
+          {screen === "loading" && (
+            <LoadingState className="flex gap-3">
+              <Skeleton className="h-[74px] w-13" />
+              <div className="flex flex-1 flex-col gap-2 pt-1">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+                <Skeleton className="mt-2 h-1.5 w-full" />
+              </div>
+            </LoadingState>
+          )}
+          {screen === "empty" && (
+            <EmptyState
+              icon={BookOpenIcon}
+              title="아직 서재가 비어 있어요"
+              description="읽고 있는 책을 검색해서 추가해 보세요."
+              action={<Button>책 검색</Button>}
+            />
+          )}
+          {screen === "error" && <ErrorState onRetry={fakeRetry} retrying={retrying} />}
+        </Card>
       </section>
 
       <section className="flex flex-col gap-2">
