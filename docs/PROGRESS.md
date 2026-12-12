@@ -1,11 +1,11 @@
 # PROGRESS
 
 ## 현재 단계
-- 초기 설정 + 첫 배포 진행 중. Next.js 초기 설정, Supabase 연결 완료. 임시 첫 화면 완료, Vercel 연결 중
+- 초기 설정 + 첫 배포 완료. 다음은 공통 부품(UI.md)
 
 ## 다음 단계
-- PRD 체크리스트 '초기 설정 + 첫 배포'의 셋째 항목: 첫 화면 하나 띄우고 Vercel 첫 배포, 휴대폰에서 배포 주소 확인
-  - 시작 전 필요: 아래 'Vercel 가입'. Vercel 환경변수에 .env의 Supabase URL·공개 키 등록
+- PRD 체크리스트 '공통 부품'의 첫 항목: 색·글꼴·간격을 Tailwind 테마에 등록
+  - 시작 전 필요: UI.md 질문 Q1(기록표 색), Q2(소제목·숫자 크기), Q5(미정 화면 배치) 결정
 - 시작 전에 직접 할 일
   - [x] Supabase 프로젝트 만들기 (2026-12-12, 기존 프로젝트는 CSV로 백업 후 정리)
   - [ ] Supabase 비밀 키(sb_secret_)를 .env에 넣기 (F1 '계정 삭제' 전에. 2026-12-12 대시보드에서 못 찾아 비워 둠)
@@ -19,6 +19,7 @@
 - TECH_STACK.md 질문 Q3~Q4
 
 ## 완료
+- 2026-12-12 Vercel 첫 배포: 임시 첫 화면("독서 기록", 앱 이름 미정이라 임시), 탭 제목·lang=ko, Vercel에 GitHub 저장소 연결·Supabase URL·공개 키 환경변수 등록, 휴대폰에서 배포 주소 확인. main에 push하면 자동 배포
 - 2026-12-12 Supabase 연결: 새 프로젝트(book-app, Seoul), @supabase/supabase-js·@supabase/ssr 설치, src/lib/supabase/client.ts·server.ts, .env에 URL·공개 키. 공개 키로 Supabase 응답 확인, build·lint 확인
 - 2026-12-11 GitHub private 저장소(khklkim22-sudo/book-app) 연결, main push
 - 2026-12-11 Next.js 16.5.1 프로젝트 초기 설정(TS, Tailwind 4, ESLint, App Router, src/, @/*) + shadcn/ui 초기화(base-nova, 부품 추가 없음). dev·build·lint 확인
