@@ -1,15 +1,15 @@
 # PROGRESS
 
 ## 현재 단계
-- F1 로그인 진행 중. profiles 테이블, /login·카카오·구글 로그인, 로그인 안 한 사용자 이동, /me·로그아웃 완료. 계정 삭제 코드 작성(비밀 키 설정·확인 대기)
+- F1 로그인 완료. 다음은 F2 서재·진행률
 
 ## 다음 단계
-- PRD 체크리스트 'F1 로그인'의 마지막 항목: 계정 삭제(확인창, 데이터 완전 삭제)
-  - 시작 전 필요: Supabase 비밀 키(sb_secret_)를 .env와 Vercel 환경변수에 넣기
+- PRD 체크리스트 'F2 서재·진행률'의 첫 항목: user_books 테이블 + RLS
+  - 시작 전 필요: PRD Q4(전체 쪽수 없을 때), Q5(처음 상태·시작 날짜), Q6(중복 등록·서재에서 삭제) 결정
 - 출시 전 할 일: Google Auth Platform 앱을 '테스트'에서 '게시'로 바꾸기(지금은 테스트 사용자로 등록한 Gmail만 로그인 가능)
 - 시작 전에 직접 할 일
   - [x] Supabase 프로젝트 만들기 (2026-12-12, 기존 프로젝트는 CSV로 백업 후 정리)
-  - [ ] Supabase 비밀 키(sb_secret_)를 .env에 넣기 (F1 '계정 삭제' 전에. 2026-12-12 대시보드에서 못 찾아 비워 둠)
+  - [x] Supabase 비밀 키(sb_secret_)를 .env·Vercel 환경변수에 넣기 (2026-12-12)
   - [x] Vercel 가입 (2026-12-12)
   - [ ] Anthropic·OpenAI 콘솔 월 사용 한도 설정
   - [ ] claude.ai 채팅 프로젝트: 설명에서 '(1주일)' 삭제, 지침 입력, 지식 베이스에 PRD·UI·TECH_STACK·DECISIONS·CLAUDE.md 올리기
@@ -20,6 +20,7 @@
 - TECH_STACK.md 질문 Q4
 
 ## 완료
+- 2026-12-12 계정 삭제: /me [계정 삭제] → 확인창 → Server Action(getClaims로 본인 확인 → 비밀 키로 auth.users 삭제 → CASCADE로 profiles 삭제 → 로그아웃 → /login). 취소·삭제·재로그인 시 새 계정 확인. F1 로그인 완료
 - 2026-12-12 /me 화면(프로필 카드: 이니셜·닉네임·이메일은 있을 때만, 로딩 자리표시, error.tsx 오류+다시 시도) + 로그아웃(Server Action → /login). 배포 주소에서 로그아웃 후 /library 입력 시 /login 이동 확인
 - 2026-12-12 로그인 이동 규칙(src/lib/supabase/proxy.ts): 로그인 안 했으면 /login·/auth/ 외 모든 주소 → /login, 로그인했으면 /login → /. 배포 주소에서 시크릿 창·로그인 창 모두 확인. 로그인 상태에서 아직 없는 화면(/library 등)은 404가 정상
 - 2026-12-12 구글 로그인: 로그인 화면에 구글 버튼(브랜드 가이드), Google Cloud 프로젝트·Google Auth Platform(외부, 테스트)·웹 애플리케이션 클라이언트, Supabase Google 설정. 배포 주소에서 로그인·profiles 이메일 저장 확인
@@ -37,6 +38,7 @@
 - 2026-12-11 DECISIONS.md 저장소용 정리, PRD.md·UI.md·TECH_STACK.md·.env.example·CLAUDE.md 작성
 
 ## 참고 (초기 설정에서 알게 된 것)
+- Vercel 환경변수를 추가·변경하면 Deployments에서 Redeploy해야 적용된다
 - Supabase가 카카오에 요청하는 권한은 account_email·profile_image·profile_nickname(2026-12-12 authorize 주소로 확인). 카카오 동의항목에 없는 권한을 요청하면 KOE205 오류가 날 수 있음
 - 마이그레이션 적용 방법: supabase/migrations/의 새 파일 내용을 Supabase SQL Editor에 붙여 넣고 Run. 이미 실행한 파일은 다시 실행하지 않는다(테이블이 이미 있다는 오류가 남)
 - 화면 상태: Next.js의 loading.tsx에는 LoadingState+Skeleton, error.tsx에는 ErrorState(onRetry에 retry)를 쓰면 된다. Next.js 16에서 error.tsx가 받는 이름은 reset이 아니라 retry
