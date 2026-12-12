@@ -19,7 +19,7 @@
 - TECH_STACK.md 질문 Q4
 
 ## 완료
-- 2026-12-12 /login 화면 + 카카오 로그인: src/app/login, /auth/callback(코드→로그인 확정), src/proxy.ts(로그인 상태 새로 고침, getClaims), 임시 첫 화면에 'OO님으로 로그인됨'. 카카오 앱 비즈 앱 전환·동의항목 3개·Redirect URI 등록, Supabase Kakao·URL Configuration 설정. 배포 주소에서 카카오 로그인 성공 확인
+- 2026-12-12 /login 화면 + 카카오 로그인: src/app/login, /auth/callback(코드→로그인 확정), src/proxy.ts(로그인 상태 새로 고침, getClaims), 임시 첫 화면에 'OO님으로 로그인됨'. 카카오 앱 비즈 앱 전환·동의항목 3개·Redirect URI 등록, Supabase Kakao·URL Configuration 설정. 배포 주소에서 카카오 로그인 성공, 새로고침 후 유지, profiles 자동 생성 확인
 - 2026-12-12 profiles 테이블 + RLS(본인 행만 읽기·추가·수정·삭제), 가입 시 프로필 자동 생성 트리거(카카오·구글 이름→nickname), 계정 삭제 시 함께 삭제. SQL Editor에서 실행, 공개 키 조회로 테이블 존재·RLS 차단 확인
 - 2026-12-12 화면 상태 부품: Skeleton(회색 자리표시)·LoadingState·EmptyState(안내+다음 행동)·ErrorState(이유+다시 시도). /preview에서 전환해 확인. build·lint 확인
 - 2026-12-12 기본 부품: 버튼(주·보조·텍스트·위험, 로딩), 입력창(이름·오류 문구), 카드, 상단바 2종, 하단 탭, 하단 고정 버튼, 확인창, 알림 메시지(sonner). 앱 최대 폭 480px. 확인용 임시 화면 /preview, /preview/fixed (실제 화면이 생기면 삭제). UI.md Q3·Q4 결정. build·lint 확인
