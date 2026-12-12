@@ -1,10 +1,10 @@
 # PROGRESS
 
 ## 현재 단계
-- F1 로그인 진행 중. profiles 테이블, /login·카카오·구글 로그인, 로그인 안 한 사용자 이동 코드 작성(로그인 상태 확인 대기)
+- F1 로그인 진행 중. profiles 테이블, /login·카카오·구글 로그인, 로그인 안 한 사용자 이동 완료
 
 ## 다음 단계
-- PRD 체크리스트 'F1 로그인'의 넷째 항목: 로그인 안 한 사용자 /login으로 이동 (로그인한 상태로 /login에 오면 첫 화면으로)
+- PRD 체크리스트 'F1 로그인'의 다섯째 항목: /me 화면, 로그아웃
 - 출시 전 할 일: Google Auth Platform 앱을 '테스트'에서 '게시'로 바꾸기(지금은 테스트 사용자로 등록한 Gmail만 로그인 가능)
 - 시작 전에 직접 할 일
   - [x] Supabase 프로젝트 만들기 (2026-12-12, 기존 프로젝트는 CSV로 백업 후 정리)
@@ -19,6 +19,7 @@
 - TECH_STACK.md 질문 Q4
 
 ## 완료
+- 2026-12-12 로그인 이동 규칙(src/lib/supabase/proxy.ts): 로그인 안 했으면 /login·/auth/ 외 모든 주소 → /login, 로그인했으면 /login → /. 배포 주소에서 시크릿 창·로그인 창 모두 확인. 로그인 상태에서 아직 없는 화면(/library 등)은 404가 정상
 - 2026-12-12 구글 로그인: 로그인 화면에 구글 버튼(브랜드 가이드), Google Cloud 프로젝트·Google Auth Platform(외부, 테스트)·웹 애플리케이션 클라이언트, Supabase Google 설정. 배포 주소에서 로그인·profiles 이메일 저장 확인
 - 2026-12-12 /login 화면 + 카카오 로그인: src/app/login, /auth/callback(코드→로그인 확정), src/proxy.ts(로그인 상태 새로 고침, getClaims), 임시 첫 화면에 'OO님으로 로그인됨'. 카카오 앱 비즈 앱 전환·동의항목 3개·Redirect URI 등록, Supabase Kakao·URL Configuration 설정. 배포 주소에서 카카오 로그인 성공, 새로고침 후 유지, profiles 자동 생성 확인
 - 2026-12-12 profiles 테이블 + RLS(본인 행만 읽기·추가·수정·삭제), 가입 시 프로필 자동 생성 트리거(카카오·구글 이름→nickname), 계정 삭제 시 함께 삭제. SQL Editor에서 실행, 공개 키 조회로 테이블 존재·RLS 차단 확인
