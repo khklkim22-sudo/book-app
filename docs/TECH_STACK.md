@@ -14,9 +14,9 @@
 | shadcn/ui 부속 | @base-ui/react, cn, class-variance-authority, tw-animate-css | @base-ui/react 1.9.0, cn 0.5.2, class-variance-authority 0.7.1, tw-animate-css 1.4.0 | shadcn/ui 초기화 때 함께 설치. @base-ui/react=부품 동작 뼈대, cn=클래스 합치기(clsx+tailwind-merge 대체), 나머지=부품 스타일·애니메이션 | radix-ui 뼈대, clsx+tailwind-merge |
 | 아이콘 | lucide-react | 1.90.0 | shadcn/ui 기본 아이콘, 선형(stroke) SVG라 UI.md 규칙과 맞음 | 직접 SVG |
 | 글꼴 | Noto Sans KR (next/font/google) | - | UI.md 글꼴, 직접 파일을 받지 않고 Next.js 기능으로 불러옴 | 글꼴 파일 직접 포함 |
-| DB | Supabase (PostgreSQL) | (생성 시 기록) | 관리 화면 중심, RLS로 "내 데이터는 나만", 로그인과 같은 곳에서 관리 | Neon |
+| DB | Supabase (PostgreSQL) | 프로젝트 book-app, 지역 Northeast Asia (Seoul), Free (2026-12-12 생성) | 관리 화면 중심, RLS로 "내 데이터는 나만", 로그인과 같은 곳에서 관리 | Neon |
 | 로그인 | Supabase Auth (카카오·구글) | - | 카카오 로그인 공식 지원 | Neon Auth(카카오 지원 확인 필요), 별도 로그인 서비스 |
-| Supabase 연결 | @supabase/supabase-js, @supabase/ssr | (설치 후 기록) | Next.js에서 로그인 상태(쿠키)를 유지하는 공식 방법 | - |
+| Supabase 연결 | @supabase/supabase-js, @supabase/ssr | @supabase/supabase-js 2.120.0, @supabase/ssr 0.12.7 | Next.js에서 로그인 상태(쿠키)를 유지하는 공식 방법 | - |
 | 책 정보 | 카카오 책 검색 API | - | 국내 도서 메타데이터, 카카오 로그인과 같은 개발자 콘솔. 출시 전 약관 확인 | 다른 도서 API |
 | 사진 문장 추출 | Claude Haiku 5.5 (`claude-haiku-5-5`) | - | 사진을 읽고 문장을 뽑는 멀티모달 LLM, 빠르고 저렴 | 일반 OCR 서비스 |
 | Claude 연결 | @anthropic-ai/sdk | (설치 후 기록) | Anthropic 공식 라이브러리, 서버에서만 호출 | 직접 HTTP 호출 |
