@@ -6,7 +6,7 @@
 
 ## 다음 단계
 - PRD 체크리스트 'F2 서재·진행률'의 첫 항목: user_books 테이블 + RLS
-  - PRD Q4·Q5·Q6 추천안대로 결정(2026-12-13, DECISIONS.md). F2 체크리스트에 '책 삭제' 추가. 다음: user_books 마이그레이션 계획 확인 후 작성
+  - PRD Q4·Q5·Q6 추천안대로 결정(2026-12-13, DECISIONS.md). F2 체크리스트에 '책 삭제' 추가. user_books 마이그레이션 파일 작성(2026-12-13, supabase/migrations/20261213000000_create_user_books.sql). 사용자가 SQL Editor에서 실행·확인하면 PRD 체크리스트에 완료 표시. 별점·한줄평 칸은 Q7 결정 후 완독 처리 단계에서 추가
 - 출시 전 할 일: Google Auth Platform 앱을 '테스트'에서 '게시'로 바꾸기(지금은 테스트 사용자로 등록한 Gmail만 로그인 가능)
 - 시작 전에 직접 할 일
   - [x] Supabase 프로젝트 만들기 (2026-12-12, 기존 프로젝트는 CSV로 백업 후 정리)
