@@ -64,6 +64,7 @@
 - npm install 때 나오는 'ERESOLVE overriding peer dependency' 경고는 버전 호환 안내라 무시해도 됨
 
 ## 해결한 오류
+- 2026-12-13 개발 서버에서 'Blocking Route ... unstable value Date.now() while prerendering'(첫 화면·서재·책 상세): Supabase가 로그인 만료 확인에 현재 시각을 읽는데, Next.js가 화면을 미리 만들어 보는 검사 단계에서 시각을 읽으면 경고를 띄움. src/lib/supabase/server.ts의 createClient에서 cookies() 다음에 await io()(next/cache)를 넣어 '여기부터는 요청 때마다 실행'으로 바꿔서 해결. 개발 중에만 보이던 경고(build는 통과)
 - 2026-12-13 로컬에서 /books/[id]만 'Runtime WorkerExitError ... exited with code: 3221225794': 개발 서버를 이틀 넘게 켜 둬서 Windows가 보조 프로그램을 띄우지 못함(주소에 값이 들어가는 화면만 보조 프로그램이 필요). 개발 서버를 껐다 다시 켜서 해결. 그래도 나면 컴퓨터 재시작
 - 2026-12-13 build 오류 'usePathname() in a Client Component outside of <Suspense>'(/books/[id]): 주소에 값이 들어가는 화면에서는 하단 탭의 현재 주소를 미리 알 수 없음. BottomTab 안에서 usePathname 쓰는 부분을 <Suspense>로 감싸서 해결(그 전까지 현재 탭 표시 없이 보임)
 - 2026-12-13 로컬(localhost:3000)에서 로그인해도 다시 로그인 화면으로 감: Supabase Redirect URLs에 localhost가 없어 로그인 후 Site URL(배포 주소)로 돌아감. Authentication > URL Configuration > Redirect URLs에 http://localhost:3000/** 추가해서 해결(Site URL은 그대로)
