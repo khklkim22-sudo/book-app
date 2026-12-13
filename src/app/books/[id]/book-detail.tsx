@@ -1,21 +1,23 @@
 import Link from "next/link";
-import { BookXIcon } from "lucide-react";
+import { BookXIcon, NotebookPenIcon } from "lucide-react";
 
 import { BookCover } from "@/components/book-cover";
 import { Card } from "@/components/card";
+import { NoteCard } from "@/components/note-card";
 import { ProgressBar } from "@/components/progress-bar";
 import { EmptyState, LoadingState, Skeleton } from "@/components/screen-states";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 
 import { progressPercent } from "@/app/library/book-info";
 import { getMyBook } from "@/app/library/my-books";
 
+import { getBookNotes } from "./book-notes";
 import { DeleteBookButton } from "./delete-book-button";
 import { PageRecorder } from "./page-recorder";
 import { StatusPicker } from "./status-picker";
 
-// 책 상세 내용: 표지·제목·저자·출판사·상태 배지, 진행 카드, 버튼 두 개, 맨 아래 "서재에서 삭제" (UI.md 6장)
-// "내 기록 N" + 기록 목록은 기록(notes) 기능(F4)을 만들 때 붙인다
+// 책 상세 내용: 표지·제목·저자·출판사·상태 배지, 진행 카드, 버튼 두 개, "내 기록 N" + 기록 카드 목록,
+// 맨 아래 "서재에서 삭제" (UI.md 6장). 기록 목록의 페이지순·최신순 바꾸기는 F4에서 붙인다
 export async function BookDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const book = await getMyBook(id);
@@ -35,6 +37,8 @@ export async function BookDetail({ params }: { params: Promise<{ id: string }> }
     );
   }
 
+  const notes = await getBookNotes(book.id);
+  const addNoteHref = `/notes/new?book=${book.id}`;
   const percent = progressPercent(book);
   const byline = [book.authors.join(", "), book.publisher].filter(Boolean).join(" · ");
 
@@ -70,15 +74,37 @@ export async function BookDetail({ params }: { params: Promise<{ id: string }> }
         <ProgressBar value={percent ?? 0} label={`${book.title} 진행률`} className="h-2" />
       </Card>
 
-      {/* [밑줄·메모 추가]는 기록 추가(F3) 단계에서 연결한다 */}
       <div className="grid grid-cols-2 gap-2">
         <PageRecorder bookId={book.id} currentPage={book.currentPage} totalPages={book.totalPages} />
-        <Button variant="primary" disabled>
+        <Link href={addNoteHref} className={buttonVariants({ variant: "primary" })}>
           밑줄·메모 추가
-        </Button>
+        </Link>
       </div>
 
-      {/* 기록 목록(F4)이 생기면 그 아래, 화면 맨 아래에 둔다 */}
+      <section className="flex flex-col gap-3">
+        <h2 className="text-subtitle">내 기록 {notes.length}</h2>
+        {notes.length === 0 ? (
+          <EmptyState
+            icon={NotebookPenIcon}
+            title="아직 기록이 없어요"
+            description="마음에 남은 문장이나 생각을 남겨 보세요."
+            action={
+              <Link href={addNoteHref} className={buttonVariants({ variant: "secondary" })}>
+                밑줄·메모 추가
+              </Link>
+            }
+          />
+        ) : (
+          <ul className="flex flex-col gap-4">
+            {notes.map((note) => (
+              <li key={note.id}>
+                <NoteCard note={note} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <DeleteBookButton bookId={book.id} />
     </>
   );
