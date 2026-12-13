@@ -2,11 +2,12 @@
 
 ## 현재 단계
 - 2026-12-12 세션 종료 시점: 지금까지 한 것 전체 점검(자동 점검 + 화면 체크리스트) 통과
-- F1 로그인 완료. F2 서재·진행률 진행 중(user_books 테이블 완료)
+- F1 로그인 완료. F2 서재·진행률 진행 중(user_books 테이블 완료, 책 검색·담기 코드 완료 — 화면 확인 대기)
 
 ## 다음 단계
-- PRD 체크리스트 'F2 서재·진행률'의 다음 항목: 카카오 책 검색(서버에서 호출) → 서재에 등록
-  - 시작 때 카카오 책 검색 실제 응답에 쪽수가 없는지 확인(Q4), ISBN은 'isbn10 isbn13' 형태라 저장할 값 정하기
+- 책 검색·담기 화면 확인(/library/search, 로컬과 배포 주소). 확인되면 PRD 체크리스트에 완료 표시
+  - 배포 주소에서 쓰려면 Vercel 환경변수에 KAKAO_REST_API_KEY 추가 후 Redeploy
+- 그다음 PRD 체크리스트 'F2' 항목: /library 화면(상태 칩, 책 그리드, 최근 완독 목록). 서재 검색창 → /library/search 연결
 - 출시 전 할 일: Google Auth Platform 앱을 '테스트'에서 '게시'로 바꾸기(지금은 테스트 사용자로 등록한 Gmail만 로그인 가능)
 - 시작 전에 직접 할 일
   - [x] Supabase 프로젝트 만들기 (2026-12-12, 기존 프로젝트는 CSV로 백업 후 정리)
@@ -21,6 +22,7 @@
 - TECH_STACK.md 질문 Q4
 
 ## 완료
+- 2026-12-13 책 검색·담기 코드: src/lib/kakao-books.ts(서버 전용, server-only), /library/search(검색창 Enter → ?q=, 결과 20권, [담기] → Server Action으로 user_books 저장, "서재에 있음"), BookCover 부품(표지 없으면 회색 상자+책 아이콘). 로딩·검색 전 안내·결과 없음·오류+다시 시도. build·lint 확인. 카카오 실제 응답 확인: 쪽수 없음, ISBN "10자리 13자리". UI.md Q8 결정
 - 2026-12-13 user_books 테이블 + RLS(본인 책만), 같은 사용자 ISBN 중복 막기, 읽은 페이지 0~전체 쪽수, 시작일 기본값 새벽 4시 기준, updated_at 자동 갱신(set_updated_at 함수, 다른 테이블에서도 재사용). SQL Editor 실행 후 공개 키로 확인: 조회는 빈 목록, 추가는 RLS로 거부. PRD Q4~Q6 결정
 - 2026-12-12 계정 삭제: /me [계정 삭제] → 확인창 → Server Action(getClaims로 본인 확인 → 비밀 키로 auth.users 삭제 → CASCADE로 profiles 삭제 → 로그아웃 → /login). 취소·삭제·재로그인 시 새 계정 확인. F1 로그인 완료
 - 2026-12-12 /me 화면(프로필 카드: 이니셜·닉네임·이메일은 있을 때만, 로딩 자리표시, error.tsx 오류+다시 시도) + 로그아웃(Server Action → /login). 배포 주소에서 로그아웃 후 /library 입력 시 /login 이동 확인
@@ -42,6 +44,8 @@
 ## 참고 (초기 설정에서 알게 된 것)
 - Vercel 환경변수를 추가·변경하면 Deployments에서 Redeploy해야 적용된다
 - Supabase가 카카오에 요청하는 권한은 account_email·profile_image·profile_nickname(2026-12-12 authorize 주소로 확인). 카카오 동의항목에 없는 권한을 요청하면 KOE205 오류가 날 수 있음
+- 카카오 책 검색 응답: 쪽수 칸이 없음, isbn은 "10자리 13자리"(한쪽만 있거나 빈 값도 있음), 표지는 https://search1.kakaocdn.net/... (2026-12-13 확인)
+- cacheComponents가 켜져 있어 주소의 검색어(searchParams)·로그인 쿠키를 읽는 부분은 <Suspense> 안에 둬야 빌드가 된다. 검색어가 바뀔 때 자리표시를 다시 보이려면 <Suspense key={검색어}>
 - 마이그레이션 적용 방법: supabase/migrations/의 새 파일 내용을 Supabase SQL Editor에 붙여 넣고 Run. 이미 실행한 파일은 다시 실행하지 않는다(테이블이 이미 있다는 오류가 남)
 - 화면 상태: Next.js의 loading.tsx에는 LoadingState+Skeleton, error.tsx에는 ErrorState(onRetry에 retry)를 쓰면 된다. Next.js 16에서 error.tsx가 받는 이름은 reset이 아니라 retry
 - 하단 탭이나 하단 고정 버튼이 있는 화면은 내용 맨 아래에 pb-21(84px) 여백을 둬야 내용이 가려지지 않는다

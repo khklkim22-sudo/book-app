@@ -1,0 +1,64 @@
+// 카카오 책 검색. 비밀 키(KAKAO_REST_API_KEY)를 쓰므로 서버에서만 부른다.
+// 브라우저 코드에서 이 파일을 불러오면 빌드가 실패하도록 막는다.
+import "server-only";
+
+// 앱에서 쓰는 책 검색 결과 한 권 (카카오의 공개 정보만. PRD F2)
+export type BookSearchResult = {
+  /** 13자리 ISBN, 없으면 10자리, 둘 다 없으면 null */
+  isbn: string | null;
+  title: string;
+  authors: string[];
+  publisher: string | null;
+  /** 표지 이미지 주소. 없으면 null(회색 상자 + 책 아이콘으로 표시) */
+  thumbnailUrl: string | null;
+};
+
+// 카카오 응답 중 쓰는 칸만 (https://developers.kakao.com/docs/latest/ko/daum-search/dev-guide#search-book)
+type KakaoBookDocument = {
+  title: string;
+  authors: string[];
+  publisher: string;
+  isbn: string;
+  thumbnail: string;
+};
+
+/** 한 번에 보여 줄 검색 결과 수 */
+export const SEARCH_SIZE = 20;
+
+// 카카오는 ISBN을 "10자리 13자리"처럼 띄어 쓴 한 줄로 준다. 한쪽만 있거나 비어 있기도 하다
+export function pickIsbn(raw: string): string | null {
+  const parts = raw.split(" ").map((p) => p.trim());
+  return parts.find((p) => p.length === 13) ?? parts.find((p) => p.length === 10) ?? null;
+}
+
+// 표지 주소는 https만 쓴다(http 이미지는 휴대폰 브라우저가 막을 수 있음)
+function pickThumbnail(raw: string): string | null {
+  return raw.startsWith("https://") ? raw : null;
+}
+
+export async function searchBooks(query: string): Promise<BookSearchResult[]> {
+  const key = process.env.KAKAO_REST_API_KEY;
+  if (!key) throw new Error("KAKAO_REST_API_KEY가 비어 있습니다");
+
+  const url = new URL("https://dapi.kakao.com/v3/search/book");
+  url.searchParams.set("query", query);
+  url.searchParams.set("size", String(SEARCH_SIZE));
+
+  const res = await fetch(url, {
+    headers: { Authorization: `KakaoAK ${key}` },
+    // 5초 안에 답이 없으면 실패로 보고 '다시 시도'를 보여 준다
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!res.ok) throw new Error(`카카오 책 검색 실패: HTTP ${res.status}`);
+
+  const data: { documents: KakaoBookDocument[] } = await res.json();
+  return data.documents
+    .filter((d) => d.title.trim() !== "")
+    .map((d) => ({
+      isbn: pickIsbn(d.isbn),
+      title: d.title.trim(),
+      authors: d.authors.filter((a) => a.trim() !== ""),
+      publisher: d.publisher.trim() || null,
+      thumbnailUrl: pickThumbnail(d.thumbnail),
+    }));
+}
