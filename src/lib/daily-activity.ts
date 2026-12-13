@@ -2,6 +2,8 @@
 // '기록한 날' = 기록(notes)이 1개 이상 있는 날(새벽 4시 기준, PRD Q13). 데이터는 daily_activity 뷰에서 읽는다.
 import "server-only";
 
+import { cache } from "react";
+
 import { readingDay } from "@/lib/reading-day";
 import { createClient } from "@/lib/supabase/server";
 
@@ -44,8 +46,9 @@ export function countMonthDays(recordedDates: Set<string>, today: string): numbe
   return count;
 }
 
-/** 로그인한 사람의 기록 날짜를 불러와 숫자를 계산한다. 불러오기에 실패하면 오류를 던진다(error.tsx가 받음) */
-export async function getDailyActivitySummary(): Promise<DailyActivitySummary> {
+/** 로그인한 사람의 기록 날짜를 불러와 숫자를 계산한다. 불러오기에 실패하면 오류를 던진다(error.tsx가 받음)
+ * cache: 홈의 숫자 카드와 기록표가 함께 불러도 한 번의 화면 요청 안에서는 한 번만 읽는다 */
+export const getDailyActivitySummary = cache(async (): Promise<DailyActivitySummary> => {
   const supabase = await createClient();
   // RLS로 내 행만 온다. 날짜마다 한 줄이라 적다
   // (Supabase는 한 번에 최대 1000줄까지 주므로, 기록한 날이 1000일을 넘으면 그때 나눠 불러오기로 바꾼다)
@@ -65,4 +68,4 @@ export async function getDailyActivitySummary(): Promise<DailyActivitySummary> {
     streak: countStreak(recordedDates, today),
     monthDays: countMonthDays(recordedDates, today),
   };
-}
+});
