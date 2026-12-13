@@ -42,3 +42,12 @@ export const getMyNotes = cache(async (): Promise<MyNote[]> => {
     book: { id: n.user_book_id, title: titles.get(n.user_book_id) ?? "" },
   }));
 });
+
+// 키워드 검색: 밑줄 문장이나 내 생각에 검색어가 그대로 들어간 기록만 (영문은 대소문자 무시).
+// 1차는 글자 그대로 일치만, 의미 검색은 2단계 (PRD F4). 이미 불러온 전체 기록에서 고른다
+export function filterNotes(notes: MyNote[], query: string): MyNote[] {
+  const q = query.toLowerCase();
+  return notes.filter(
+    (n) => (n.quote ?? "").toLowerCase().includes(q) || (n.thought ?? "").toLowerCase().includes(q)
+  );
+}

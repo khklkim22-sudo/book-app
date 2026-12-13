@@ -20,7 +20,13 @@ export function SearchBox({ searchParams }: { searchParams?: Promise<SearchParam
 }
 
 // 주소를 읽는 동안 잠깐 보이는 같은 모양의 검색창
-export function SearchInput(props: { defaultValue?: string; autoFocus?: boolean }) {
+// 기록 검색에서도 쓴다(aria-label·placeholder만 바꿔서)
+export function SearchInput(props: {
+  defaultValue?: string;
+  autoFocus?: boolean;
+  "aria-label"?: string;
+  placeholder?: string;
+}) {
   return (
     <div className="relative">
       <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-text-sub" aria-hidden />

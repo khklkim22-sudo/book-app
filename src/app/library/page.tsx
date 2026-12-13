@@ -9,13 +9,13 @@ import { AllNotes, AllNotesSkeleton, NoteCount } from "./all-notes";
 import { LibraryContent, LibraryContentSkeleton, TotalCount } from "./library-content";
 import { LibraryViewSwitch } from "./library-view-switch";
 import { SearchInput } from "./search/search-box";
-import { readView } from "./view";
+import { readNoteQuery, readView } from "./view";
 
 export const metadata: Metadata = { title: "내 서재 · 독서 기록" };
 
 // 서재(/library): 제목 "내 서재" + '책 / 기록' 전환 (PRD F2·F4, UI.md 6장)
 // 책: "총 N권", 검색창, 상태 칩 4개, 책 그리드(3열), 최근 완독
-// 기록(?view=notes): "기록 N개", 모든 기록 날짜순
+// 기록(?view=notes): "기록 N개", 기록 검색창(&q=검색어), 모든 기록 날짜순
 export default function LibraryPage({ searchParams }: PageProps<"/library">) {
   return (
     <main className="flex flex-col gap-6 px-5 pt-12 pb-21">
@@ -29,7 +29,8 @@ export default function LibraryPage({ searchParams }: PageProps<"/library">) {
 }
 
 async function Library({ searchParams }: { searchParams: PageProps<"/library">["searchParams"] }) {
-  const view = readView(await searchParams);
+  const params = await searchParams;
+  const view = readView(params);
 
   return (
     <>
@@ -44,7 +45,7 @@ async function Library({ searchParams }: { searchParams: PageProps<"/library">["
 
       {view === "notes" ? (
         <Suspense fallback={<AllNotesSkeleton />}>
-          <AllNotes />
+          <AllNotes query={readNoteQuery(params)} />
         </Suspense>
       ) : (
         <>
