@@ -3,7 +3,6 @@ import { BookXIcon, NotebookPenIcon } from "lucide-react";
 
 import { BookCover } from "@/components/book-cover";
 import { Card } from "@/components/card";
-import { NoteCard } from "@/components/note-card";
 import { ProgressBar } from "@/components/progress-bar";
 import { EmptyState, LoadingState, Skeleton } from "@/components/screen-states";
 import { buttonVariants } from "@/components/ui/button";
@@ -11,13 +10,14 @@ import { buttonVariants } from "@/components/ui/button";
 import { progressPercent } from "@/app/library/book-info";
 import { getMyBook } from "@/app/library/my-books";
 
+import { BookNoteList } from "./book-note-list";
 import { getBookNotes } from "./book-notes";
 import { DeleteBookButton } from "./delete-book-button";
 import { PageRecorder } from "./page-recorder";
 import { StatusPicker } from "./status-picker";
 
 // 책 상세 내용: 표지·제목·저자·출판사·상태 배지, 진행 카드, 버튼 두 개, "내 기록 N" + 기록 카드 목록,
-// 맨 아래 "서재에서 삭제" (UI.md 6장). 기록 목록의 페이지순·최신순 바꾸기는 F4에서 붙인다
+// 맨 아래 "서재에서 삭제" (UI.md 6장). 기록 목록은 페이지순·최신순으로 바꿀 수 있다(book-note-list.tsx)
 export async function BookDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const book = await getMyBook(id);
@@ -82,26 +82,22 @@ export async function BookDetail({ params }: { params: Promise<{ id: string }> }
       </div>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-subtitle">내 기록 {notes.length}</h2>
         {notes.length === 0 ? (
-          <EmptyState
-            icon={NotebookPenIcon}
-            title="아직 기록이 없어요"
-            description="마음에 남은 문장이나 생각을 남겨 보세요."
-            action={
-              <Link href={addNoteHref} className={buttonVariants({ variant: "secondary" })}>
-                밑줄·메모 추가
-              </Link>
-            }
-          />
+          <>
+            <h2 className="text-subtitle">내 기록 0</h2>
+            <EmptyState
+              icon={NotebookPenIcon}
+              title="아직 기록이 없어요"
+              description="마음에 남은 문장이나 생각을 남겨 보세요."
+              action={
+                <Link href={addNoteHref} className={buttonVariants({ variant: "secondary" })}>
+                  밑줄·메모 추가
+                </Link>
+              }
+            />
+          </>
         ) : (
-          <ul className="flex flex-col gap-4">
-            {notes.map((note) => (
-              <li key={note.id}>
-                <NoteCard note={note} />
-              </li>
-            ))}
-          </ul>
+          <BookNoteList notes={notes} />
         )}
       </section>
 

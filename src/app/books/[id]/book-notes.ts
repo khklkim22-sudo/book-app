@@ -1,15 +1,16 @@
 import "server-only";
 
-import type { NoteCardData } from "@/components/note-card";
 import { createClient } from "@/lib/supabase/server";
 
+import type { BookNote } from "./book-note-list";
+
 // 책 한 권의 기록(RLS로 내 기록만). 최근에 남긴 기록부터
-// 페이지순·최신순 바꾸기는 F4 '책 상세의 기록 목록' 단계에서 붙인다
-export async function getBookNotes(bookId: string): Promise<NoteCardData[]> {
+// 페이지순·최신순 바꾸기는 화면(book-note-list.tsx)에서 한다
+export async function getBookNotes(bookId: string): Promise<BookNote[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("notes")
-    .select("id, quote, thought, page, record_date")
+    .select("id, quote, thought, page, record_date, created_at")
     .eq("user_book_id", bookId)
     .order("created_at", { ascending: false });
 
@@ -25,5 +26,6 @@ export async function getBookNotes(bookId: string): Promise<NoteCardData[]> {
     thought: n.thought,
     page: n.page,
     recordDate: n.record_date,
+    createdAt: n.created_at,
   }));
 }

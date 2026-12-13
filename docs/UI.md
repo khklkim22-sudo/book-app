@@ -103,7 +103,7 @@ Tailwind 테마에 아래 '이름'으로 등록하고, 화면 코드에는 색 �
 - 별점: 별 5개 가로, 고른 별까지 primary 채움, 나머지는 track 채움. 별 하나 누르는 영역 44px, 1점 단위. 목록에서는 "★ 4"(sub, text-sub). src/components/star-rating.tsx
 - 칩
   - 상태 칩(서재): "읽는 중 3". 선택됨 = primary 배경 + 흰 글자, 선택 안 됨 = 흰 배경 + border 테두리
-  - 정렬 선택: "페이지순 · 최신순" 텍스트 버튼, 선택된 쪽을 text 색 굵게
+  - 정렬 선택: "페이지순 · 최신순" 텍스트 버튼(sub), 선택된 쪽을 text 색 굵게, 나머지 text-sub. 누르는 영역 높이 44px. 책 상세 "내 기록 N" 오른쪽, 기록이 2개 이상일 때만. 처음엔 최신순. 페이지순에서 페이지 없는 기록은 맨 아래에 최신순. src/app/books/[id]/book-note-list.tsx
 - 세그먼트(입력 방식 전환): 사진으로 / 직접 입력. 1차에서 '음성 메모'는 넣지 않는다. track 바탕 상자(안쪽 여백 4px, 모서리 12px) 안에 칸을 나란히, 칸 높이 44px. 고른 칸 = 흰 배경 + border 테두리 + text 굵게, 나머지 = text-sub. 그림자 없음. 기록 추가는 처음에 '직접 입력'. src/components/segmented-control.tsx
 - 카드
   - 숫자 카드: 이름(sub) + 숫자. 3열 그리드
