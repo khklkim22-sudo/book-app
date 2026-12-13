@@ -21,7 +21,7 @@
 
 ## 완료
 - 2026-12-13 Vercel 환경변수에 KAKAO_REST_API_KEY 추가 후 Redeploy(배포 주소에서 책 검색 가능)
-- 2026-12-13 /library 서재 화면 코드: 제목 "내 서재"+"총 N권", 검색창(Enter → /library/search?q=), 상태 칩 4개(권수, 처음 '읽는 중'), 책 그리드 3열(2:3 표지·진행 막대·제목·"54%"/"쪽수 입력 전", 누르면 /books/[id] — 아직 404), 최근 완독(완독 날짜 최신순 5권). 로컬에서 화면 확인(2026-12-13). 로딩 자리표시·빈 서재(안내+[책 검색])·error.tsx(오류+다시 시도). ProgressBar 부품(src/components/progress-bar.tsx) 추가. build·lint 확인
+- 2026-12-13 /library 서재 화면 코드: 제목 "내 서재"+"총 N권", 검색창(Enter → /library/search?q=), 상태 칩 4개(권수, 처음 '읽는 중'), 책 그리드 3열(2:3 표지·진행 막대·제목·"54%"/"쪽수 입력 전", 누르면 /books/[id] — 아직 404), 최근 완독(완독 날짜 최신순 5권). 로컬에서 화면 확인, 배포 주소에서 휴대폰(같은 계정 책 보임)·책 없는 계정(빈 서재 안내) 확인(2026-12-13). 로딩 자리표시·빈 서재(안내+[책 검색])·error.tsx(오류+다시 시도). ProgressBar 부품(src/components/progress-bar.tsx) 추가. build·lint 확인
 - 2026-12-13 책 검색·담기 코드: src/lib/kakao-books.ts(서버 전용, server-only), /library/search(검색창 Enter → ?q=, 결과 20권, [담기] → Server Action으로 user_books 저장, "서재에 있음"), BookCover 부품(표지 없으면 회색 상자+책 아이콘). 로딩·검색 전 안내·결과 없음·오류+다시 시도. build·lint 확인, 로컬에서 검색·담기·새로고침 후 "서재에 있음" 확인. 카카오 실제 응답 확인: 쪽수 없음, ISBN "10자리 13자리". UI.md Q8 결정
 - 2026-12-13 user_books 테이블 + RLS(본인 책만), 같은 사용자 ISBN 중복 막기, 읽은 페이지 0~전체 쪽수, 시작일 기본값 새벽 4시 기준, updated_at 자동 갱신(set_updated_at 함수, 다른 테이블에서도 재사용). SQL Editor 실행 후 공개 키로 확인: 조회는 빈 목록, 추가는 RLS로 거부. PRD Q4~Q6 결정
 - 2026-12-12 계정 삭제: /me [계정 삭제] → 확인창 → Server Action(getClaims로 본인 확인 → 비밀 키로 auth.users 삭제 → CASCADE로 profiles 삭제 → 로그아웃 → /login). 취소·삭제·재로그인 시 새 계정 확인. F1 로그인 완료
