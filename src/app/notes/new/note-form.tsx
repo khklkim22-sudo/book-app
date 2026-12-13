@@ -22,6 +22,7 @@ import { STATUSES } from "@/app/library/book-info";
 
 import { createNote, updateNote } from "./actions";
 import { checkNote, type NoteErrors } from "./check-note";
+import { DeleteNoteButton } from "./delete-note-button";
 import type { NoteBook } from "./note-books";
 import { PhotoSection, usePhotoExtract } from "./photo-section";
 import { useCancel } from "./use-cancel";
@@ -37,7 +38,8 @@ const MODES: { value: Mode; label: string }[] = [
 // 밑줄 문장(직접 입력) 또는 사진에서 고른 문장(사진으로), 페이지·내 생각, 하단 고정 [기록 저장] (PRD F3, UI.md 6장)
 //
 // edit를 주면 기록 수정 화면(/notes/[id]/edit, PRD Q12): 제목 "기록 수정", 원래 내용이 채워진 채로,
-// 책은 바꿀 수 없고(변경 버튼 없음) 입력 방식 전환도 없이 직접 입력만. 저장하면 returnHref로 돌아간다
+// 책은 바꿀 수 없고(변경 버튼 없음) 입력 방식 전환도 없이 직접 입력만. 저장하면 returnHref로 돌아간다.
+// 맨 아래 "기록 삭제" → 확인창 → returnHref로
 export type NoteEdit = {
   noteId: string;
   quote: string | null;
@@ -206,6 +208,8 @@ export function NoteForm({
           aria-invalid={errors.content ? true : undefined}
         />
       </form>
+
+      {edit && <DeleteNoteButton noteId={edit.noteId} returnHref={edit.returnHref} disabled={saving} />}
 
       <FixedBottomButton type="submit" form="note-form" loading={saving} disabled={photo.busy}>
         기록 저장
