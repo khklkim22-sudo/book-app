@@ -2,12 +2,11 @@
 
 ## 현재 단계
 - 2026-12-12 세션 종료 시점: 지금까지 한 것 전체 점검(자동 점검 + 화면 체크리스트) 통과
-- F1 로그인 완료. F2 서재·진행률 진행 중(user_books 테이블 완료, 책 검색·담기 코드 완료 — 화면 확인 대기)
+- F1 로그인 완료. F2 서재·진행률 진행 중(user_books 테이블, 책 검색·담기 완료)
 
 ## 다음 단계
-- 책 검색·담기 화면 확인(/library/search, 로컬과 배포 주소). 확인되면 PRD 체크리스트에 완료 표시
-  - 배포 주소에서 쓰려면 Vercel 환경변수에 KAKAO_REST_API_KEY 추가 후 Redeploy
-- 그다음 PRD 체크리스트 'F2' 항목: /library 화면(상태 칩, 책 그리드, 최근 완독 목록). 서재 검색창 → /library/search 연결
+- 배포 주소에서 책 검색을 쓰려면 Vercel 환경변수에 KAKAO_REST_API_KEY 추가 후 Redeploy
+- PRD 체크리스트 'F2' 항목: /library 화면(상태 칩, 책 그리드, 최근 완독 목록). 서재 검색창 → /library/search 연결
 - 출시 전 할 일: Google Auth Platform 앱을 '테스트'에서 '게시'로 바꾸기(지금은 테스트 사용자로 등록한 Gmail만 로그인 가능)
 - 시작 전에 직접 할 일
   - [x] Supabase 프로젝트 만들기 (2026-12-12, 기존 프로젝트는 CSV로 백업 후 정리)
@@ -22,7 +21,7 @@
 - TECH_STACK.md 질문 Q4
 
 ## 완료
-- 2026-12-13 책 검색·담기 코드: src/lib/kakao-books.ts(서버 전용, server-only), /library/search(검색창 Enter → ?q=, 결과 20권, [담기] → Server Action으로 user_books 저장, "서재에 있음"), BookCover 부품(표지 없으면 회색 상자+책 아이콘). 로딩·검색 전 안내·결과 없음·오류+다시 시도. build·lint 확인. 카카오 실제 응답 확인: 쪽수 없음, ISBN "10자리 13자리". UI.md Q8 결정
+- 2026-12-13 책 검색·담기 코드: src/lib/kakao-books.ts(서버 전용, server-only), /library/search(검색창 Enter → ?q=, 결과 20권, [담기] → Server Action으로 user_books 저장, "서재에 있음"), BookCover 부품(표지 없으면 회색 상자+책 아이콘). 로딩·검색 전 안내·결과 없음·오류+다시 시도. build·lint 확인, 로컬에서 검색·담기·새로고침 후 "서재에 있음" 확인. 카카오 실제 응답 확인: 쪽수 없음, ISBN "10자리 13자리". UI.md Q8 결정
 - 2026-12-13 user_books 테이블 + RLS(본인 책만), 같은 사용자 ISBN 중복 막기, 읽은 페이지 0~전체 쪽수, 시작일 기본값 새벽 4시 기준, updated_at 자동 갱신(set_updated_at 함수, 다른 테이블에서도 재사용). SQL Editor 실행 후 공개 키로 확인: 조회는 빈 목록, 추가는 RLS로 거부. PRD Q4~Q6 결정
 - 2026-12-12 계정 삭제: /me [계정 삭제] → 확인창 → Server Action(getClaims로 본인 확인 → 비밀 키로 auth.users 삭제 → CASCADE로 profiles 삭제 → 로그아웃 → /login). 취소·삭제·재로그인 시 새 계정 확인. F1 로그인 완료
 - 2026-12-12 /me 화면(프로필 카드: 이니셜·닉네임·이메일은 있을 때만, 로딩 자리표시, error.tsx 오류+다시 시도) + 로그아웃(Server Action → /login). 배포 주소에서 로그아웃 후 /library 입력 시 /login 이동 확인
@@ -60,6 +59,7 @@
 - npm install 때 나오는 'ERESOLVE overriding peer dependency' 경고는 버전 호환 안내라 무시해도 됨
 
 ## 해결한 오류
+- 2026-12-13 로컬(localhost:3000)에서 로그인해도 다시 로그인 화면으로 감: Supabase Redirect URLs에 localhost가 없어 로그인 후 Site URL(배포 주소)로 돌아감. Authentication > URL Configuration > Redirect URLs에 http://localhost:3000/** 추가해서 해결(Site URL은 그대로)
 - 2026-12-12 카카오 KOE205(설정하지 않은 동의항목): Supabase가 account_email·profile_image·profile_nickname을 항상 요청함. 카카오 앱을 비즈 앱으로 전환(앱 아이콘 등록 후 가능)하고 동의항목 3개 모두 설정해서 해결
 - 2026-12-12 카카오 KOE006(등록하지 않은 리다이렉트 URI): Redirect URI는 키마다 따로 저장됨. Supabase Client ID에 넣은 키(REST API 키)와 같은 키 안에 https://oyaeyuwckfmwdkqusutk.supabase.co/auth/v1/callback 을 등록해서 해결
 - 2026-12-12 Supabase 'Unsupported provider: provider is not enabled': Google 설정에 Client ID·Secret이 비어 있어 켜지지 않음. 값을 넣고 Save해서 해결
