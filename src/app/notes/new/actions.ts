@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { checkNote, type NoteErrors } from "./check-note";
 
 export type CreateNoteResult = { ok: true } | { error: string; fieldErrors?: NoteErrors };
+export type UpdateNoteResult = CreateNoteResult;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -55,5 +56,51 @@ export async function createNote(
   }
 
   revalidatePath(`/books/${bookId}`);
+  revalidatePath("/library");
+  return { ok: true };
+}
+
+// 기록을 고친다 (PRD F4, Q12). 밑줄 문장·내 생각·페이지만 바뀌고,
+// 책·기록 날짜(record_date)·입력 방식(source)은 처음 그대로. 남의 기록은 RLS가 막아 0개가 바뀐다
+export async function updateNote(
+  noteId: string,
+  quoteText: string,
+  thoughtText: string,
+  pageText: string
+): Promise<UpdateNoteResult> {
+  if (
+    typeof noteId !== "string" ||
+    typeof quoteText !== "string" ||
+    typeof thoughtText !== "string" ||
+    typeof pageText !== "string"
+  ) {
+    return { error: "입력값을 읽지 못했어요. 다시 시도해 주세요." };
+  }
+  if (!UUID.test(noteId)) return { error: "기록을 찾을 수 없어요." };
+
+  // 브라우저에서 검사했어도 서버에서 한 번 더 확인한다(추가와 같은 규칙)
+  const check = checkNote(quoteText, thoughtText, pageText);
+  if (!check.ok) return { error: "입력한 값을 확인해 주세요.", fieldErrors: check.errors };
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims?.sub) return { error: "로그인이 필요해요. 다시 로그인해 주세요." };
+
+  const { data, error } = await supabase
+    .from("notes")
+    .update({ quote: check.quote, thought: check.thought, page: check.page })
+    .eq("id", noteId)
+    .select("user_book_id")
+    .maybeSingle();
+
+  if (error) {
+    console.error("기록 수정 실패", error.message, error.code, error.details);
+    return { error: "저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  }
+  // 바뀐 기록이 없음: 지운 기록이거나 내 기록이 아님
+  if (!data) return { error: "기록을 찾을 수 없어요. 이미 지운 기록일 수 있어요." };
+
+  revalidatePath(`/books/${data.user_book_id}`);
+  revalidatePath("/library");
   return { ok: true };
 }

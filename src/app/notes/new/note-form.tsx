@@ -20,7 +20,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 
 import { STATUSES } from "@/app/library/book-info";
 
-import { createNote } from "./actions";
+import { createNote, updateNote } from "./actions";
 import { checkNote, type NoteErrors } from "./check-note";
 import type { NoteBook } from "./note-books";
 import { PhotoSection, usePhotoExtract } from "./photo-section";
@@ -35,21 +35,41 @@ const MODES: { value: Mode; label: string }[] = [
 
 // 기록 추가 화면(/notes/new): 상단바(취소/기록 추가/저장), 책 고르기 줄, 입력 방식(사진으로 / 직접 입력),
 // 밑줄 문장(직접 입력) 또는 사진에서 고른 문장(사진으로), 페이지·내 생각, 하단 고정 [기록 저장] (PRD F3, UI.md 6장)
-export function NoteForm({ books, initialBookId }: { books: NoteBook[]; initialBookId: string | null }) {
+//
+// edit를 주면 기록 수정 화면(/notes/[id]/edit, PRD Q12): 제목 "기록 수정", 원래 내용이 채워진 채로,
+// 책은 바꿀 수 없고(변경 버튼 없음) 입력 방식 전환도 없이 직접 입력만. 저장하면 returnHref로 돌아간다
+export type NoteEdit = {
+  noteId: string;
+  quote: string | null;
+  thought: string | null;
+  page: number | null;
+  /** 저장·취소 후 돌아갈 화면 (책 상세 또는 서재 '기록') */
+  returnHref: string;
+};
+
+export function NoteForm({
+  books,
+  initialBookId,
+  edit,
+}: {
+  books: NoteBook[];
+  initialBookId: string | null;
+  edit?: NoteEdit;
+}) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [bookId, setBookId] = useState(
     books.find((b) => b.id === initialBookId)?.id ?? books[0]?.id ?? null
   );
   const [mode, setMode] = useState<Mode>("manual");
-  const [quote, setQuote] = useState("");
+  const [quote, setQuote] = useState(edit?.quote ?? "");
   // 밑줄 문장 칸의 글이 사진에서 고른 문장에서 왔는지 (저장할 때 source를 photo로)
   const [quoteFromPhoto, setQuoteFromPhoto] = useState(false);
-  const [thought, setThought] = useState("");
-  const [page, setPage] = useState("");
+  const [thought, setThought] = useState(edit?.thought ?? "");
+  const [page, setPage] = useState(edit?.page ? String(edit.page) : "");
   const [errors, setErrors] = useState<NoteErrors>({});
   const [saving, setSaving] = useState(false);
-  const cancel = useCancel(initialBookId ? `/books/${initialBookId}` : "/");
+  const cancel = useCancel(edit ? edit.returnHref : initialBookId ? `/books/${initialBookId}` : "/");
   // 사진에서 쪽 번호를 읽으면 페이지 칸에 미리 채운다(고칠 수 있음, PRD Q9)
   const photo = usePhotoExtract((p) => {
     setPage(String(p));
@@ -83,7 +103,9 @@ export function NoteForm({ books, initialBookId }: { books: NoteBook[]; initialB
     }
     setErrors({});
     setSaving(true);
-    const result = await createNote(book.id, quoteToSave, thought, page, source);
+    const result = edit
+      ? await updateNote(edit.noteId, quoteToSave, thought, page)
+      : await createNote(book.id, quoteToSave, thought, page, source);
 
     if ("error" in result) {
       setSaving(false);
@@ -91,15 +113,15 @@ export function NoteForm({ books, initialBookId }: { books: NoteBook[]; initialB
       else toast.error(result.error);
       return;
     }
-    toast.success("기록을 저장했어요");
-    // replace: 책 상세에서 뒤로가기를 눌러도 다 쓴 입력 화면으로 돌아오지 않게
+    toast.success(edit ? "기록을 수정했어요" : "기록을 저장했어요");
+    // replace: 돌아간 화면에서 뒤로가기를 눌러도 다 쓴 입력 화면으로 돌아오지 않게
     // 저장 중 표시(saving)는 그대로 둬서 화면이 바뀌기 전에 두 번 저장되지 않게 한다
-    router.replace(`/books/${book.id}`);
+    router.replace(edit ? edit.returnHref : `/books/${book.id}`);
   }
 
   const topBar = (
     <ModalTopBar
-      title="기록 추가"
+      title={edit ? "기록 수정" : "기록 추가"}
       onCancel={cancel}
       onSave={() => formRef.current?.requestSubmit()}
       saveDisabled={!book || photo.busy}
@@ -131,9 +153,11 @@ export function NoteForm({ books, initialBookId }: { books: NoteBook[]; initialB
       {topBar}
 
       <form id="note-form" ref={formRef} onSubmit={save} noValidate className="flex flex-col gap-6">
-        <BookPickerRow books={books} book={book} onPick={setBookId} disabled={saving} />
+        <BookPickerRow books={books} book={book} onPick={setBookId} disabled={saving} locked={!!edit} />
 
-        <SegmentedControl label="입력 방식" options={MODES} value={mode} onChange={changeMode} disabled={saving} />
+        {!edit && (
+          <SegmentedControl label="입력 방식" options={MODES} value={mode} onChange={changeMode} disabled={saving} />
+        )}
 
         {mode === "photo" ? (
           <PhotoSection
@@ -191,16 +215,19 @@ export function NoteForm({ books, initialBookId }: { books: NoteBook[]; initialB
 }
 
 // 책 고르기 줄: 표지·제목·저자 + "변경" → 바텀 시트에서 서재의 책 고르기('읽는 중'이 맨 위)
+// locked(기록 수정)면 "변경" 없이 어느 책의 기록인지만 보여 준다
 function BookPickerRow({
   books,
   book,
   onPick,
   disabled,
+  locked = false,
 }: {
   books: NoteBook[];
   book: NoteBook;
   onPick: (id: string) => void;
   disabled: boolean;
+  locked?: boolean;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -211,45 +238,47 @@ function BookPickerRow({
         <p className="line-clamp-2 text-body font-bold">{book.title}</p>
         {book.authors.length > 0 && <p className="line-clamp-1 text-sub text-text-sub">{book.authors.join(", ")}</p>}
       </div>
-      <BottomSheet
-        open={open}
-        onOpenChange={setOpen}
-        title="기록할 책"
-        trigger={
-          <Button type="button" variant="text" size="text" className="-mr-2 text-primary" disabled={disabled}>
-            변경
-          </Button>
-        }
-      >
-        <ul className="-mx-5 flex max-h-[60dvh] flex-col overflow-y-auto">
-          {books.map((b) => {
-            const selected = b.id === book.id;
-            const status = STATUSES.find((s) => s.value === b.status)?.label;
-            return (
-              <li key={b.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onPick(b.id);
-                    setOpen(false);
-                  }}
-                  aria-current={selected ? true : undefined}
-                  className="flex w-full items-center gap-3 px-5 py-2 text-left active:bg-track"
-                >
-                  <BookCover src={b.thumbnailUrl} title={b.title} width={52} height={74} className="h-18.5 w-13" />
-                  <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <p className={cn("line-clamp-2 text-body", selected && "font-bold text-primary")}>{b.title}</p>
-                    <p className="line-clamp-1 text-sub text-text-sub">
-                      {[status, b.authors.join(", ")].filter(Boolean).join(" · ")}
-                    </p>
-                  </div>
-                  {selected && <CheckIcon className="size-5 shrink-0 text-primary" aria-label="선택됨" />}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </BottomSheet>
+      {!locked && (
+        <BottomSheet
+          open={open}
+          onOpenChange={setOpen}
+          title="기록할 책"
+          trigger={
+            <Button type="button" variant="text" size="text" className="-mr-2 text-primary" disabled={disabled}>
+              변경
+            </Button>
+          }
+        >
+          <ul className="-mx-5 flex max-h-[60dvh] flex-col overflow-y-auto">
+            {books.map((b) => {
+              const selected = b.id === book.id;
+              const status = STATUSES.find((s) => s.value === b.status)?.label;
+              return (
+                <li key={b.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onPick(b.id);
+                      setOpen(false);
+                    }}
+                    aria-current={selected ? true : undefined}
+                    className="flex w-full items-center gap-3 px-5 py-2 text-left active:bg-track"
+                  >
+                    <BookCover src={b.thumbnailUrl} title={b.title} width={52} height={74} className="h-18.5 w-13" />
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <p className={cn("line-clamp-2 text-body", selected && "font-bold text-primary")}>{b.title}</p>
+                      <p className="line-clamp-1 text-sub text-text-sub">
+                        {[status, b.authors.join(", ")].filter(Boolean).join(" · ")}
+                      </p>
+                    </div>
+                    {selected && <CheckIcon className="size-5 shrink-0 text-primary" aria-label="선택됨" />}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </BottomSheet>
+      )}
     </Card>
   );
 }

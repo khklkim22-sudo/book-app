@@ -70,7 +70,7 @@ export function BookNoteList({ notes }: { notes: BookNote[] }) {
       <ul className="flex flex-col gap-4">
         {sorted.map((note) => (
           <li key={note.id}>
-            <NoteCard note={note} />
+            <NoteCard note={note} href={`/notes/${note.id}/edit`} />
           </li>
         ))}
       </ul>

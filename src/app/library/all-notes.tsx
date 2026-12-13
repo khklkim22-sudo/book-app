@@ -80,7 +80,11 @@ export async function AllNotes({ query }: { query: string }) {
         <ul aria-label={query ? "검색 결과" : "모든 기록"} className="flex flex-col gap-4">
           {shown.map((note) => (
             <li key={note.id}>
-              <NoteCard note={note} book={{ title: note.book.title, href: `/books/${note.book.id}?from=notes` }} />
+              <NoteCard
+                note={note}
+                book={{ title: note.book.title, href: `/books/${note.book.id}?from=notes` }}
+                href={`/notes/${note.id}/edit?from=notes`}
+              />
             </li>
           ))}
         </ul>
