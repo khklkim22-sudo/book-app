@@ -20,7 +20,7 @@
 | Supabase 연결 | @supabase/supabase-js, @supabase/ssr | @supabase/supabase-js 2.120.0, @supabase/ssr 0.12.7 | Next.js에서 로그인 상태(쿠키)를 유지하는 공식 방법 | - |
 | 책 정보 | 카카오 책 검색 API | - | 국내 도서 메타데이터, 카카오 로그인과 같은 개발자 콘솔. 출시 전 약관 확인 | 다른 도서 API |
 | 사진 문장 추출 | Claude Haiku 5.5 (`claude-haiku-5-5`) | - | 사진을 읽고 문장을 뽑는 멀티모달 LLM, 빠르고 저렴 | 일반 OCR 서비스 |
-| Claude 연결 | @anthropic-ai/sdk | (설치 후 기록) | Anthropic 공식 라이브러리, 서버에서만 호출 | 직접 HTTP 호출 |
+| Claude 연결 | @anthropic-ai/sdk | 1.20.0 | Anthropic 공식 라이브러리, 서버에서만 호출 | 직접 HTTP 호출 |
 | 배포 | Vercel | - | GitHub push 시 자동 배포, Next.js 제작사 | Netlify |
 | 코드 관리 | Git + GitHub (private) | Git 2.56.0 | 단계별 커밋, 백업, Vercel 연결 | - |
 
@@ -78,4 +78,4 @@
 - ~~Q1. TypeScript, Tailwind CSS, shadcn/ui, lucide-react 확정 여부~~ → 확정 (DECISIONS.md 2026-12-11)
 - ~~Q2. Supabase URL 공개(NEXT_PUBLIC_) 여부~~ → URL·공개 키만 공개로 확정 (DECISIONS.md 2026-12-11)
 - ~~Q3. 마이그레이션을 Supabase CLI로 할지, SQL 편집기 SQL을 파일로 저장할지?~~ → SQL Editor 실행 + supabase/migrations/ 파일로 확정 (DECISIONS.md 2026-12-12)
-- Q4. 사진 문장 추출 하루 사용 횟수 제한(PRD Q10)이 정해지면 그 값을 어디에 둘지(코드 상수 / DB)
+- ~~Q4. 사진 문장 추출 하루 사용 횟수 제한(PRD Q10)이 정해지면 그 값을 어디에 둘지(코드 상수 / DB)~~ → 한도 20은 코드 상수(src/app/notes/new/photo-actions.ts), 쓴 횟수는 photo_extract_usage 테이블 (DECISIONS.md 2026-12-13)

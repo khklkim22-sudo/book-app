@@ -52,25 +52,37 @@ function EmptyState({
   )
 }
 
-/** 오류: 쉬운 말로 이유 + [다시 시도] */
+/** 오류: 쉬운 말로 이유 + [다시 시도]. 다른 길이 있으면 extraAction으로 버튼을 하나 더 (예: 사진 추출 실패 → [직접 입력하기]) */
 function ErrorState({
+  title = "불러오지 못했어요",
   message = "인터넷 연결을 확인하고 다시 시도해 주세요.",
   onRetry,
   retrying = false,
+  extraAction,
   className,
 }: {
+  title?: string
   message?: string
-  onRetry: () => void
+  /** 없으면 [다시 시도]를 보이지 않는다(다시 해도 안 되는 경우. 예: 하루 사용 횟수를 다 씀) */
+  onRetry?: () => void
   retrying?: boolean
+  extraAction?: React.ReactNode
   className?: string
 }) {
   return (
     <div role="alert" className={cn("flex flex-col items-center gap-2 px-5 py-8 text-center", className)}>
-      <p className="text-body font-bold">불러오지 못했어요</p>
+      <p className="text-body font-bold">{title}</p>
       <p className="text-body text-text-sub">{message}</p>
-      <Button variant="secondary" className="mt-3" onClick={onRetry} loading={retrying}>
-        다시 시도
-      </Button>
+      {(onRetry || extraAction) && (
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
+          {onRetry && (
+            <Button type="button" variant="secondary" onClick={onRetry} loading={retrying}>
+              다시 시도
+            </Button>
+          )}
+          {extraAction}
+        </div>
+      )}
     </div>
   )
 }

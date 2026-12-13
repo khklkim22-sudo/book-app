@@ -12,6 +12,7 @@ import { BottomSheet } from "@/components/bottom-sheet";
 import { Card } from "@/components/card";
 import { FixedBottomButton } from "@/components/fixed-bottom-button";
 import { EmptyState } from "@/components/screen-states";
+import { SegmentedControl } from "@/components/segmented-control";
 import { TextAreaField } from "@/components/text-area-field";
 import { TextField } from "@/components/text-field";
 import { ModalTopBar } from "@/components/top-bar";
@@ -22,37 +23,67 @@ import { STATUSES } from "@/app/library/book-info";
 import { createNote } from "./actions";
 import { checkNote, type NoteErrors } from "./check-note";
 import type { NoteBook } from "./note-books";
+import { PhotoSection, usePhotoExtract } from "./photo-section";
 import { useCancel } from "./use-cancel";
 
-// 기록 추가 화면(/notes/new) 직접 입력: 상단바(취소/기록 추가/저장), 책 고르기 줄,
-// 밑줄 문장·페이지·내 생각, 하단 고정 [기록 저장] (PRD F3, UI.md 6장)
-// 사진으로 / 직접 입력 전환은 사진 문장 추출 단계에서 붙인다
+type Mode = "photo" | "manual";
+
+const MODES: { value: Mode; label: string }[] = [
+  { value: "photo", label: "사진으로" },
+  { value: "manual", label: "직접 입력" },
+];
+
+// 기록 추가 화면(/notes/new): 상단바(취소/기록 추가/저장), 책 고르기 줄, 입력 방식(사진으로 / 직접 입력),
+// 밑줄 문장(직접 입력) 또는 사진에서 고른 문장(사진으로), 페이지·내 생각, 하단 고정 [기록 저장] (PRD F3, UI.md 6장)
 export function NoteForm({ books, initialBookId }: { books: NoteBook[]; initialBookId: string | null }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [bookId, setBookId] = useState(
     books.find((b) => b.id === initialBookId)?.id ?? books[0]?.id ?? null
   );
+  const [mode, setMode] = useState<Mode>("manual");
   const [quote, setQuote] = useState("");
+  // 밑줄 문장 칸의 글이 사진에서 고른 문장에서 왔는지 (저장할 때 source를 photo로)
+  const [quoteFromPhoto, setQuoteFromPhoto] = useState(false);
   const [thought, setThought] = useState("");
   const [page, setPage] = useState("");
   const [errors, setErrors] = useState<NoteErrors>({});
   const [saving, setSaving] = useState(false);
   const cancel = useCancel(initialBookId ? `/books/${initialBookId}` : "/");
+  // 사진에서 쪽 번호를 읽으면 페이지 칸에 미리 채운다(고칠 수 있음, PRD Q9)
+  const photo = usePhotoExtract((p) => {
+    setPage(String(p));
+    setErrors((prev) => ({ ...prev, page: undefined }));
+  });
+
+  // 입력 방식 바꾸기. 사진에서 고른 문장이 있으면 직접 입력의 밑줄 문장 칸으로 옮겨 고칠 수 있게 한다
+  function changeMode(next: Mode) {
+    if (next === mode) return;
+    if (next === "manual" && photo.quote && !quote.trim()) {
+      setQuote(photo.quote);
+      setQuoteFromPhoto(true);
+    }
+    setErrors({});
+    setMode(next);
+  }
+
+  // 지금 입력 방식에서 저장할 밑줄 문장과 입력 방식
+  const quoteToSave = mode === "photo" ? photo.quote : quote;
+  const source = (mode === "photo" && photo.quote) || (mode === "manual" && quoteFromPhoto && quote.trim()) ? "photo" : "manual";
 
   const book = books.find((b) => b.id === bookId) ?? null;
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (saving || !book) return;
-    const check = checkNote(quote, thought, page);
+    if (saving || photo.busy || !book) return;
+    const check = checkNote(quoteToSave, thought, page);
     if (!check.ok) {
       setErrors(check.errors);
       return;
     }
     setErrors({});
     setSaving(true);
-    const result = await createNote(book.id, quote, thought, page);
+    const result = await createNote(book.id, quoteToSave, thought, page, source);
 
     if ("error" in result) {
       setSaving(false);
@@ -71,7 +102,7 @@ export function NoteForm({ books, initialBookId }: { books: NoteBook[]; initialB
       title="기록 추가"
       onCancel={cancel}
       onSave={() => formRef.current?.requestSubmit()}
-      saveDisabled={!book}
+      saveDisabled={!book || photo.busy}
       saving={saving}
     />
   );
@@ -102,16 +133,29 @@ export function NoteForm({ books, initialBookId }: { books: NoteBook[]; initialB
       <form id="note-form" ref={formRef} onSubmit={save} noValidate className="flex flex-col gap-6">
         <BookPickerRow books={books} book={book} onPick={setBookId} disabled={saving} />
 
-        <TextAreaField
-          label="밑줄 문장"
-          placeholder="마음에 남은 문장을 옮겨 적어 주세요"
-          value={quote}
-          onChange={(e) => {
-            setQuote(e.target.value);
-            if (errors.content) setErrors({ ...errors, content: undefined });
-          }}
-          error={errors.content}
-        />
+        <SegmentedControl label="입력 방식" options={MODES} value={mode} onChange={changeMode} disabled={saving} />
+
+        {mode === "photo" ? (
+          <PhotoSection
+            photo={photo}
+            onManual={() => changeMode("manual")}
+            onSelect={() => errors.content && setErrors({ ...errors, content: undefined })}
+            error={errors.content}
+            disabled={saving}
+          />
+        ) : (
+          <TextAreaField
+            label="밑줄 문장"
+            placeholder="마음에 남은 문장을 옮겨 적어 주세요"
+            value={quote}
+            onChange={(e) => {
+              setQuote(e.target.value);
+              if (!e.target.value.trim()) setQuoteFromPhoto(false);
+              if (errors.content) setErrors({ ...errors, content: undefined });
+            }}
+            error={errors.content}
+          />
+        )}
 
         <TextField
           label="페이지"
@@ -139,7 +183,7 @@ export function NoteForm({ books, initialBookId }: { books: NoteBook[]; initialB
         />
       </form>
 
-      <FixedBottomButton type="submit" form="note-form" loading={saving}>
+      <FixedBottomButton type="submit" form="note-form" loading={saving} disabled={photo.busy}>
         기록 저장
       </FixedBottomButton>
     </>

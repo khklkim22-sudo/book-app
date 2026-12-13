@@ -10,16 +10,18 @@ export type CreateNoteResult = { ok: true } | { error: string; fieldErrors?: Not
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// 직접 입력한 기록을 저장한다 (PRD F3)
+// 기록을 저장한다 (PRD F3). source: 직접 입력(manual) / 사진에서 고른 문장(photo)
 // - 누구의 기록인지(user_id)와 기록 날짜(새벽 4시 기준)는 데이터베이스가 기본값으로 채운다
 // - 남의 책을 고르면 데이터베이스 연결 규칙(user_book_id + user_id)이 막는다
 export async function createNote(
   bookId: string,
   quoteText: string,
   thoughtText: string,
-  pageText: string
+  pageText: string,
+  source: "manual" | "photo" = "manual"
 ): Promise<CreateNoteResult> {
   if (
+    (source !== "manual" && source !== "photo") ||
     typeof bookId !== "string" ||
     typeof quoteText !== "string" ||
     typeof thoughtText !== "string" ||
@@ -42,7 +44,7 @@ export async function createNote(
     quote: check.quote,
     thought: check.thought,
     page: check.page,
-    source: "manual",
+    source,
   });
 
   if (error) {
