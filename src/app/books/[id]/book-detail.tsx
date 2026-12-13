@@ -10,6 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { progressPercent } from "@/app/library/book-info";
 import { getMyBook } from "@/app/library/my-books";
 
+import { PageRecorder } from "./page-recorder";
 import { StatusPicker } from "./status-picker";
 
 // 책 상세 내용: 표지·제목·저자·출판사·상태 배지, 진행 카드, 버튼 두 개 (UI.md 6장)
@@ -66,11 +67,9 @@ export async function BookDetail({ params }: { params: Promise<{ id: string }> }
         <ProgressBar value={percent ?? 0} label={`${book.title} 진행률`} className="h-2" />
       </Card>
 
-      {/* 두 버튼은 다음 단계(읽은 페이지 기록, 기록 추가)에서 연결한다 */}
+      {/* [밑줄·메모 추가]는 기록 추가(F3) 단계에서 연결한다 */}
       <div className="grid grid-cols-2 gap-2">
-        <Button variant="secondary" disabled>
-          읽은 페이지 기록
-        </Button>
+        <PageRecorder bookId={book.id} currentPage={book.currentPage} totalPages={book.totalPages} />
         <Button variant="primary" disabled>
           밑줄·메모 추가
         </Button>
