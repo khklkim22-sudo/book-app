@@ -17,6 +17,46 @@ export type MyBook = {
   finishedAt: string | null;
 };
 
+export type MyBookDetail = MyBook & {
+  publisher: string | null;
+  startedAt: string | null;
+};
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// 책 상세에 쓸 책 한 권. 없거나 남의 책이면(RLS) null
+export const getMyBook = cache(async (id: string): Promise<MyBookDetail | null> => {
+  // 주소가 잘못된 모양이면 Supabase에 묻지 않고 '없음'
+  if (!UUID.test(id)) return null;
+
+  const supabase = await createClient();
+  const { data: b, error } = await supabase
+    .from("user_books")
+    .select("id, title, authors, publisher, thumbnail_url, status, current_page, total_pages, started_at, finished_at")
+    .eq("id", id)
+    .maybeSingle();
+
+  // 불러오기 실패는 error.tsx(오류 + 다시 시도)가 보여 준다
+  if (error) {
+    console.error("책 불러오기 실패", error);
+    throw new Error("책을 불러오지 못했어요");
+  }
+  if (!b) return null;
+
+  return {
+    id: b.id,
+    title: b.title,
+    authors: b.authors ?? [],
+    publisher: b.publisher,
+    thumbnailUrl: b.thumbnail_url,
+    status: b.status as BookStatus,
+    currentPage: b.current_page,
+    totalPages: b.total_pages,
+    startedAt: b.started_at,
+    finishedAt: b.finished_at,
+  };
+});
+
 // 내 서재의 책 전체(RLS로 내 책만 온다). 최근에 담은 책부터.
 // cache: 한 번 화면을 그리는 동안 여러 곳에서 불러도 Supabase에는 한 번만 묻는다
 export const getMyBooks = cache(async (): Promise<MyBook[]> => {

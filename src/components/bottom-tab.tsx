@@ -1,5 +1,6 @@
 "use client"
 
+import { Suspense } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { BookOpenIcon, HouseIcon, PlusIcon, UserIcon } from "lucide-react"
@@ -19,10 +20,22 @@ const TABS = [
 ]
 
 // UI.md 5장 하단 탭: 높이 84px, 홈 / 서재 / (+) / 내 정보.
-// 이 탭이 있는 화면은 내용 아래에 pb-21(84px) 여백을 둔다
+// 이 탭이 있는 화면은 내용 아래에 pb-21(84px) 여백을 둔다.
+// /books/[id]처럼 주소가 바뀌는 화면은 현재 주소를 화면을 그린 뒤에 알 수 있어서,
+// 그 전까지는 현재 탭 표시 없이 보여 준다(Suspense)
 function BottomTab() {
-  const pathname = usePathname()
+  return (
+    <Suspense fallback={<BottomTabView pathname={null} />}>
+      <CurrentBottomTab />
+    </Suspense>
+  )
+}
 
+function CurrentBottomTab() {
+  return <BottomTabView pathname={usePathname()} />
+}
+
+function BottomTabView({ pathname }: { pathname: string | null }) {
   return (
     <nav
       aria-label="주요 메뉴"
@@ -30,7 +43,7 @@ function BottomTab() {
     >
       <ul className="grid h-full grid-cols-4">
         {TABS.map(({ href, label, icon: Icon, match, center }) => {
-          const active = match(pathname)
+          const active = pathname !== null && match(pathname)
           return (
             <li key={href}>
               <Link
