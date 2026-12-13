@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 
 import { recordPages } from "./actions";
 import { checkPages, type PagesErrors } from "./pages";
+import { callAction } from "@/lib/call-action";
 
 // [읽은 페이지 기록] 버튼 + 바텀 시트(읽은 페이지, 전체 쪽수 입력)
 // 전체 쪽수는 처음 기록 때 입력하고(PRD Q4), 이후에는 채워진 채로 보여 고칠 수도 있다
@@ -47,7 +48,7 @@ export function PageRecorder({
     }
     setErrors({});
     setSaving(true);
-    const result = await recordPages(bookId, current, total);
+    const result = await callAction(recordPages(bookId, current, total));
     setSaving(false);
 
     if ("error" in result) {

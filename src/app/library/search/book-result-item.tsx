@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import type { BookSearchResult } from "@/lib/kakao-books";
 
 import { addBookToLibrary } from "./actions";
+import { callAction } from "@/lib/call-action";
 
 // 검색 결과 한 줄: 표지 52×74 / 제목 / 저자 · 출판사 / [담기] 또는 "서재에 있음"
 export function BookResultItem({ book, inLibrary }: { book: BookSearchResult; inLibrary: boolean }) {
@@ -18,7 +19,7 @@ export function BookResultItem({ book, inLibrary }: { book: BookSearchResult; in
 
   function add() {
     startTransition(async () => {
-      const result = await addBookToLibrary(book);
+      const result = await callAction(addBookToLibrary(book));
       if ("error" in result) {
         toast.error(result.error);
         return;

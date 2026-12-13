@@ -26,6 +26,7 @@ import { DeleteNoteButton } from "./delete-note-button";
 import type { NoteBook } from "./note-books";
 import { PhotoSection, usePhotoExtract } from "./photo-section";
 import { useCancel } from "./use-cancel";
+import { callAction } from "@/lib/call-action";
 
 type Mode = "photo" | "manual";
 
@@ -105,9 +106,11 @@ export function NoteForm({
     }
     setErrors({});
     setSaving(true);
-    const result = edit
-      ? await updateNote(edit.noteId, quoteToSave, thought, page)
-      : await createNote(book.id, quoteToSave, thought, page, source);
+    const result = await callAction(
+      edit
+        ? updateNote(edit.noteId, quoteToSave, thought, page)
+        : createNote(book.id, quoteToSave, thought, page, source)
+    );
 
     if ("error" in result) {
       setSaving(false);

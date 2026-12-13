@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 
 import { deleteAccount } from "./actions";
+import { callAction } from "@/lib/call-action";
 
 // UI.md 6장 계정 삭제(danger) → 확인창(취소 / 삭제)
 export function DeleteAccountButton() {
@@ -21,7 +22,7 @@ export function DeleteAccountButton() {
       confirmLabel="삭제"
       onConfirm={async () => {
         // 성공하면 서버가 /login으로 보낸다. 여기로 결과가 오면 실패한 것
-        const result = await deleteAccount();
+        const result = await callAction(deleteAccount());
         if (result?.error) toast.error(result.error);
       }}
     />

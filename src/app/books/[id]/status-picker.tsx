@@ -15,6 +15,7 @@ import type { BookStatus } from "@/app/library/my-books";
 
 import { changeBookStatus, finishBook } from "./actions";
 import { REVIEW_MAX, checkFinish, type FinishErrors } from "./finish";
+import { callAction } from "@/lib/call-action";
 
 // 상태 배지("읽는 중 · 12월 13일 시작"). 누르면 바텀 시트에서 상태를 고른다
 // '완독'을 고르면 같은 시트가 완독 처리(별점·한줄평)로 바뀐다 (PRD Q7)
@@ -74,7 +75,7 @@ export function StatusPicker({
       return;
     }
     setSaving(next);
-    const result = await changeBookStatus(bookId, next);
+    const result = await callAction(changeBookStatus(bookId, next));
     setSaving(null);
 
     if ("error" in result) {
@@ -95,7 +96,7 @@ export function StatusPicker({
     }
     setErrors({});
     setSaving("done");
-    const result = await finishBook(bookId, stars, review);
+    const result = await callAction(finishBook(bookId, stars, review));
     setSaving(null);
 
     if ("error" in result) {
