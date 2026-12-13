@@ -156,7 +156,7 @@ Supabase(PostgreSQL) 기준. 사용자 계정은 Supabase Auth의 auth.users가 
 | profiles | user_id(PK, auth.users.id), nickname, email, created_at | F1 |
 | user_books | id, user_id, isbn, title, authors, publisher, thumbnail_url, total_pages, status(want/reading/done/stopped), current_page, started_at, finished_at, rating, one_line_review, created_at, updated_at | F2, F5 |
 | notes | id, user_id, user_book_id, quote(밑줄 문장), thought(내 생각), page, source(manual/photo), record_date(새벽 4시 기준 날짜), created_at, updated_at | F3, F4, F5 |
-| daily_activity | user_id, activity_date, note_count | F5 (notes에서 집계. 기록 저장만 세므로 notes만으로 계산 가능(Q13). 테이블로 저장할지 뷰로 계산할지는 F5 구현 계획 때 결정) |
+| daily_activity | user_id, activity_date, note_count | F5 (테이블이 아니라 뷰: 열 때마다 notes를 기록 날짜별로 세고, notes의 RLS를 그대로 따름(security_invoker). Q13) |
 
 규칙
 - 모든 테이블에 user_id가 있고, RLS(행 수준 보안)를 켠다: 읽기·추가·수정·삭제 모두 `auth.uid() = user_id`인 행만 허용. "내 데이터는 나만 본다"

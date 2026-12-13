@@ -8,7 +8,8 @@
 ## 다음 단계
 - (선택) 배포 주소에서 /notes/new 직접 입력·사진 확인(Vercel 환경변수 ANTHROPIC_API_KEY를 새 키로 바꾸고 Redeploy한 뒤)
 - 로컬에서 'Runtime WorkerExitError ... code: 3221225794'가 나면 메모리 부족(Windows 커밋 메모리 바닥). 컴퓨터 재시작 또는 Edge·VS Code 창 정리 후 npm run dev 다시 시작
-- F5 홈 기록표: 첫 항목 '기록 날짜 집계(daily_activity)' 계획부터(PRD Q13~Q16 결정 완료)
+- F5 기록 날짜 집계 확인: 마이그레이션 20261213040000_create_daily_activity.sql을 SQL Editor에서 Run → 첫 화면의 '연속 N일 · 이번 달 N일'이 기록 추가·삭제에 맞게 바뀌는지 확인
+- 그다음 F5 홈 숫자 카드 3개
 - 출시 전 할 일: Google Auth Platform 앱을 '테스트'에서 '게시'로 바꾸기(지금은 테스트 사용자로 등록한 Gmail만 로그인 가능)
 - 시작 전에 직접 할 일
   - [x] Supabase 프로젝트 만들기 (2026-12-12, 기존 프로젝트는 CSV로 백업 후 정리)
@@ -22,6 +23,7 @@
 - UI.md 질문 Q6, Q8~Q9
 
 ## 완료
+- 2026-12-13 기록 날짜 집계 코드(확인 전): 마이그레이션 daily_activity 뷰(notes를 user_id·record_date별로 세기, security_invoker로 notes RLS 적용, 로그인한 사람만 읽기). src/lib/daily-activity.ts(server-only): getDailyActivitySummary()가 오늘(새벽 4시 기준)·기록한 날짜 목록·연속 기록(오늘 안 썼으면 어제부터, Q14)·이번 달 기록일을 돌려줌. 확인용으로 임시 첫 화면(login-status.tsx)에 숫자 한 줄 표시(홈 만들 때 삭제). 연말·월말 경계 계산 확인. DECISIONS 기록. build·lint 확인
 - 2026-12-13 PRD Q13~Q16 결정(추천안): 기록한 날은 기록 저장만·지우면 칸도 비움, 연속 기록은 오늘 안 썼으면 어제까지 그대로, 최장 기록·1년 전 밑줄 카드는 1차 제외, 읽는 중 책은 최근 1권 + "모두 보기". PRD·DECISIONS 기록
 - 2026-12-13 기록 삭제 확인(확인창 → 목록에서 사라짐·새로고침 후에도 없음), 책 상세 기록만·페이지순/최신순 전환, 기록 없는 책 안내+[밑줄·메모 추가] 확인. PRD F4 완료 기준 1·5·6번, 구현 체크리스트 '기록 수정·삭제' 완료 표시. F4 완료
 - 2026-12-13 기록 삭제 코드: 기록 수정 화면 맨 아래 "기록 삭제"(danger) → 확인창 → deleteNote(Server Action) → 들어온 화면 + 토스트 "기록을 삭제했어요". UI.md 기록. 데이터베이스 변경 없음. build·lint 확인
