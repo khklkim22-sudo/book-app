@@ -1,0 +1,44 @@
+import "server-only";
+
+import { cache } from "react";
+
+import type { NoteCardData } from "@/components/note-card";
+import { createClient } from "@/lib/supabase/server";
+
+import { getMyBooks } from "./my-books";
+
+export type MyNote = NoteCardData & {
+  createdAt: string;
+  book: { id: string; title: string };
+};
+
+// 내 모든 기록(RLS로 내 기록만). 기록 날짜(새벽 4시 기준) 최신순, 같은 날이면 나중에 쓴 기록부터 (PRD F4 날짜순 목록)
+// 책 제목은 서재 목록(getMyBooks, 한 번 화면을 그리는 동안 한 번만 불러옴)에서 찾아 붙인다
+export const getMyNotes = cache(async (): Promise<MyNote[]> => {
+  const supabase = await createClient();
+  const [{ data, error }, books] = await Promise.all([
+    supabase
+      .from("notes")
+      .select("id, user_book_id, quote, thought, page, record_date, created_at")
+      .order("record_date", { ascending: false })
+      .order("created_at", { ascending: false }),
+    getMyBooks(),
+  ]);
+
+  // 불러오기 실패는 error.tsx(오류 + 다시 시도)가 보여 준다
+  if (error) {
+    console.error("기록 목록 불러오기 실패", error.message, error.code, error.details);
+    throw new Error("기록을 불러오지 못했어요");
+  }
+
+  const titles = new Map(books.map((b) => [b.id, b.title]));
+  return data.map((n) => ({
+    id: n.id,
+    quote: n.quote,
+    thought: n.thought,
+    page: n.page,
+    recordDate: n.record_date,
+    createdAt: n.created_at,
+    book: { id: n.user_book_id, title: titles.get(n.user_book_id) ?? "" },
+  }));
+});
