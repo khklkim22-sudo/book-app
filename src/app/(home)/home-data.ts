@@ -27,3 +27,57 @@ export function formatHomeDate(day: string): string {
   const date = new Date(`${day}T00:00:00Z`);
   return `${date.getUTCMonth() + 1}월 ${date.getUTCDate()}일 ${WEEKDAYS[date.getUTCDay()]}`;
 }
+
+export type ReadingBook = {
+  id: string;
+  title: string;
+  authors: string[];
+  thumbnailUrl: string | null;
+  currentPage: number;
+  totalPages: number | null;
+  /** 이 책의 기록(notes) 수 */
+  noteCount: number;
+};
+
+/** 홈 '읽는 중' 카드: 가장 최근에 바뀐(updated_at) 읽는 중 책 1권과 읽는 중 책 수 (PRD Q16). 없으면 book은 null */
+export async function getReadingBook(): Promise<{ book: ReadingBook | null; readingCount: number }> {
+  const supabase = await createClient();
+  // RLS로 내 책만. count: "exact"로 읽는 중 책 수를 함께 받고, 책 내용은 1권만 받는다
+  const { data, count, error } = await supabase
+    .from("user_books")
+    .select("id, title, authors, thumbnail_url, current_page, total_pages", { count: "exact" })
+    .eq("status", "reading")
+    .order("updated_at", { ascending: false })
+    .limit(1);
+
+  if (error) {
+    console.error("읽는 중 책 불러오기 실패", error.message, error.code, error.details);
+    throw new Error("읽는 중인 책을 불러오지 못했어요");
+  }
+
+  const b = data[0];
+  if (!b) return { book: null, readingCount: 0 };
+
+  const { count: noteCount, error: noteError } = await supabase
+    .from("notes")
+    .select("id", { count: "exact", head: true })
+    .eq("user_book_id", b.id);
+
+  if (noteError) {
+    console.error("기록 수 불러오기 실패", noteError.message, noteError.code, noteError.details);
+    throw new Error("기록 수를 불러오지 못했어요");
+  }
+
+  return {
+    book: {
+      id: b.id,
+      title: b.title,
+      authors: b.authors ?? [],
+      thumbnailUrl: b.thumbnail_url,
+      currentPage: b.current_page,
+      totalPages: b.total_pages,
+      noteCount: noteCount ?? 0,
+    },
+    readingCount: count ?? 1,
+  };
+}
