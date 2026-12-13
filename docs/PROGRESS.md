@@ -3,12 +3,10 @@
 ## 현재 단계
 - 2026-12-12 세션 종료 시점: 지금까지 한 것 전체 점검(자동 점검 + 화면 체크리스트) 통과
 - F1 로그인 완료. F2 서재·진행률: 책 검색·담기, 서재, 책 상세, 읽은 페이지, 완독 처리 완료. 책 삭제 완료. F2 체크리스트 모두 완료
-- F3 기록 입력: notes 테이블 완료. /notes/new 직접 입력 완료(로컬 확인). 사진 문장 추출 코드 완료, 아직 확인 전(API 키·마이그레이션 필요)
+- F3 기록 입력: notes 테이블 완료. /notes/new 직접 입력 완료(로컬 확인). 사진 문장 추출 완료(로컬 확인). F3 체크리스트 모두 완료
 
 ## 다음 단계
-- 사진 문장 추출 확인 준비(직접): ① Anthropic 콘솔에서 API 키 만들기 → .env의 ANTHROPIC_API_KEY와 Vercel 환경변수에 넣기(Vercel은 Redeploy) ② 콘솔 월 사용 한도 설정 ③ SQL Editor에서 supabase/migrations/20261213030000_create_photo_extract_usage.sql 실행
-- 그다음 로컬에서 사진 문장 추출 확인(PRD F3 완료 기준 3·4·5번) → 체크리스트 완료 표시
-- (선택) 배포 주소에서 /notes/new 직접 입력·사진 확인
+- (선택) 배포 주소에서 /notes/new 직접 입력·사진 확인(Vercel 환경변수 ANTHROPIC_API_KEY를 새 키로 바꾸고 Redeploy한 뒤)
 - 그다음 PRD 체크리스트 'F4' 첫 항목: 책 상세의 기록 목록, 페이지순·최신순
 - 출시 전 할 일: Google Auth Platform 앱을 '테스트'에서 '게시'로 바꾸기(지금은 테스트 사용자로 등록한 Gmail만 로그인 가능)
 - 시작 전에 직접 할 일
@@ -23,6 +21,7 @@
 - UI.md 질문 Q6, Q8~Q9
 
 ## 완료
+- 2026-12-13 로컬에서 사진 문장 추출 확인(사진 → 문장 목록 → 고른 문장 저장, 로딩·실패 표시, Storage에 사진 없음). 마이그레이션 photo_extract_usage SQL Editor 실행, .env에 ANTHROPIC_API_KEY. PRD F3 완료 기준 3·4·5번, 구현 체크리스트 완료 표시
 - 2026-12-13 사진 문장 추출 코드(확인 전): 기록 추가에 [사진으로 | 직접 입력] 세그먼트(처음엔 직접 입력, src/components/segmented-control.tsx). 사진으로 → [사진 찍기·고르기] → 브라우저에서 긴 변 1568px·1MB 미만 JPEG로 줄임(src/app/notes/new/resize-photo.ts) → Server Action(extractPhoto, photo-actions.ts)이 로그인·하루 횟수 확인 후 Claude Haiku 5.5로 문장·쪽 번호 추출(src/lib/extract-sentences.ts, server-only, structured outputs, effort low) → 선택 문장 카드 목록(여러 개), 쪽 번호는 페이지 칸에 미리 채움 → 고른 문장을 줄바꿈으로 이어 source=photo로 저장. 읽는 중 미리보기(112px)+회색 자리표시, "다시 찍기". 실패: 이유+[다시 시도]·[직접 입력하기], 하루 20회 넘으면 안내+[직접 입력하기]. 고른 뒤 직접 입력으로 바꾸면 밑줄 문장 칸에 들어가 고칠 수 있음. 사진은 어디에도 저장하지 않음. 마이그레이션: photo_extract_usage(사람·날짜·횟수, RLS 본인 읽기만) + use_photo_extract 함수(비밀 키로만 호출, 한도 넘으면 false). ErrorState에 title·extraAction 추가, onRetry 생략 가능. @anthropic-ai/sdk 1.20.0 설치. build·lint 확인
 - 2026-12-13 로컬에서 기록 추가 직접 입력 확인(밑줄만·생각만·둘 다 저장 → 책 상세 목록, 둘 다 비면 안내 문구, 잘못된 페이지 오류, [밑줄·메모 추가]로 책 선택된 채 열림, (+) → 취소 시 이전 화면). PRD F3 완료 기준 1·2·6번, 구현 체크리스트 완료 표시
 - 2026-12-13 기록 추가(/notes/new) 직접 입력 코드: 상단바(취소/기록 추가/저장), 책 고르기 줄(표지·제목·저자 + "변경" → 바텀 시트 "기록할 책", 모든 상태·'읽는 중' 맨 위, PRD Q10), 밑줄 문장·페이지(폭 96px, 비움 가능)·내 생각, 하단 고정 [기록 저장]. 입력 검사(src/app/notes/new/check-note.ts)를 브라우저·서버가 같이 씀: 둘 다 비면 "밑줄 문장이나 내 생각 중 하나는 적어 주세요.", 페이지는 1 이상 정수. Server Action(createNote) → 책 상세로 이동(replace) + 토스트 "기록을 저장했어요". 취소는 이전 화면으로. 서재에 책이 없으면 안내+[책 검색], 로딩 자리표시, error.tsx. 책 상세: [밑줄·메모 추가] → /notes/new?book=책id, "내 기록 N" + 기록 카드(최신순, src/components/note-card.tsx), 기록 없으면 안내+[밑줄·메모 추가]. 여러 줄 입력창 부품(src/components/text-area-field.tsx) 추가, UI.md에 부품·화면 흐름 추가. 데이터베이스 변경 없음. build·lint 확인
@@ -57,6 +56,7 @@
 - 2026-12-11 DECISIONS.md 저장소용 정리, PRD.md·UI.md·TECH_STACK.md·.env.example·CLAUDE.md 작성
 
 ## 참고 (초기 설정에서 알게 된 것)
+- Anthropic API 키는 sk-ant-api03-으로 시작하는 100자 정도의 값이고, 만든 직후 창에서만 한 번 보인다(Copy 버튼으로 복사). 콘솔에 늘 보이는 apikey_…(키 ID)·wrkspc_…(워크스페이스 ID)는 키가 아니다. 키 확인은 요금 없는 모델 조회로 할 수 있음(2026-12-13)
 - Vercel 환경변수를 추가·변경하면 Deployments에서 Redeploy해야 적용된다
 - Supabase가 카카오에 요청하는 권한은 account_email·profile_image·profile_nickname(2026-12-12 authorize 주소로 확인). 카카오 동의항목에 없는 권한을 요청하면 KOE205 오류가 날 수 있음
 - 카카오 책 검색 응답: 쪽수 칸이 없음, isbn은 "10자리 13자리"(한쪽만 있거나 빈 값도 있음), 표지는 https://search1.kakaocdn.net/... (2026-12-13 확인)
