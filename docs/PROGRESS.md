@@ -2,10 +2,10 @@
 
 ## 현재 단계
 - 2026-12-12 세션 종료 시점: 지금까지 한 것 전체 점검(자동 점검 + 화면 체크리스트) 통과
-- F1 로그인 완료. F2 서재·진행률 진행 중(user_books 테이블, 책 검색·담기, /library 서재 화면 완료, /books/[id] 책 상세 코드 완료 — 화면 확인 대기)
+- F1 로그인 완료. F2 서재·진행률 진행 중(user_books 테이블, 책 검색·담기, /library 서재 화면 완료, /books/[id] 책 상세 완료)
 
 ## 다음 단계
-- 책 상세 화면 확인(로컬·배포 주소) 후 PRD 체크리스트 '/books/[id] 책 상세' 완료 표시
+- push 후 배포 주소에서 책 상세 열리는지 확인
 - 그다음 PRD 체크리스트 'F2' 항목: 읽은 페이지 기록, 진행률(책 상세 [읽은 페이지 기록] 버튼 연결, 바텀 시트)
 - 출시 전 할 일: Google Auth Platform 앱을 '테스트'에서 '게시'로 바꾸기(지금은 테스트 사용자로 등록한 Gmail만 로그인 가능)
 - 시작 전에 직접 할 일
@@ -21,7 +21,7 @@
 - TECH_STACK.md 질문 Q4
 
 ## 완료
-- 2026-12-13 /books/[id] 책 상세 코드: "‹ 서재", 표지 88×128·제목·저자·출판사, 상태 배지(누르면 바텀 시트에서 읽고 싶은/읽는 중/중단 → Server Action으로 저장, 토스트), 진행 카드("152 / 280쪽"·"54%"·막대 8px, 쪽수 없으면 "쪽수를 입력해 주세요"), [읽은 페이지 기록]·[밑줄·메모 추가](아직 눌리지 않음). 로딩 자리표시·없는 책(안내+[서재로])·error.tsx. BottomSheet 부품(src/components/bottom-sheet.tsx) 추가. 하단 탭을 Suspense로 감쌈(주소가 바뀌는 화면에서 빌드 오류). build·lint 확인. 화면 확인은 아직
+- 2026-12-13 /books/[id] 책 상세 코드: "‹ 서재", 표지 88×128·제목·저자·출판사, 상태 배지(누르면 바텀 시트에서 읽고 싶은/읽는 중/중단 → Server Action으로 저장, 토스트), 진행 카드("152 / 280쪽"·"54%"·막대 8px, 쪽수 없으면 "쪽수를 입력해 주세요"), [읽은 페이지 기록]·[밑줄·메모 추가](아직 눌리지 않음). 로딩 자리표시·없는 책(안내+[서재로])·error.tsx. BottomSheet 부품(src/components/bottom-sheet.tsx) 추가. 하단 탭을 Suspense로 감쌈(주소가 바뀌는 화면에서 빌드 오류). build·lint 확인. 로컬에서 책 상세 열기·상태 변경 후 서재 칩 반영 확인(2026-12-13)
 - 2026-12-13 Vercel 환경변수에 KAKAO_REST_API_KEY 추가 후 Redeploy(배포 주소에서 책 검색 가능)
 - 2026-12-13 /library 서재 화면 코드: 제목 "내 서재"+"총 N권", 검색창(Enter → /library/search?q=), 상태 칩 4개(권수, 처음 '읽는 중'), 책 그리드 3열(2:3 표지·진행 막대·제목·"54%"/"쪽수 입력 전", 누르면 /books/[id] — 아직 404), 최근 완독(완독 날짜 최신순 5권). 로컬에서 화면 확인, 배포 주소에서 휴대폰(같은 계정 책 보임)·책 없는 계정(빈 서재 안내) 확인(2026-12-13). 로딩 자리표시·빈 서재(안내+[책 검색])·error.tsx(오류+다시 시도). ProgressBar 부품(src/components/progress-bar.tsx) 추가. build·lint 확인
 - 2026-12-13 책 검색·담기 코드: src/lib/kakao-books.ts(서버 전용, server-only), /library/search(검색창 Enter → ?q=, 결과 20권, [담기] → Server Action으로 user_books 저장, "서재에 있음"), BookCover 부품(표지 없으면 회색 상자+책 아이콘). 로딩·검색 전 안내·결과 없음·오류+다시 시도. build·lint 확인, 로컬에서 검색·담기·새로고침 후 "서재에 있음" 확인. 카카오 실제 응답 확인: 쪽수 없음, ISBN "10자리 13자리". UI.md Q8 결정
@@ -62,6 +62,7 @@
 - npm install 때 나오는 'ERESOLVE overriding peer dependency' 경고는 버전 호환 안내라 무시해도 됨
 
 ## 해결한 오류
+- 2026-12-13 로컬에서 /books/[id]만 'Runtime WorkerExitError ... exited with code: 3221225794': 개발 서버를 이틀 넘게 켜 둬서 Windows가 보조 프로그램을 띄우지 못함(주소에 값이 들어가는 화면만 보조 프로그램이 필요). 개발 서버를 껐다 다시 켜서 해결. 그래도 나면 컴퓨터 재시작
 - 2026-12-13 build 오류 'usePathname() in a Client Component outside of <Suspense>'(/books/[id]): 주소에 값이 들어가는 화면에서는 하단 탭의 현재 주소를 미리 알 수 없음. BottomTab 안에서 usePathname 쓰는 부분을 <Suspense>로 감싸서 해결(그 전까지 현재 탭 표시 없이 보임)
 - 2026-12-13 로컬(localhost:3000)에서 로그인해도 다시 로그인 화면으로 감: Supabase Redirect URLs에 localhost가 없어 로그인 후 Site URL(배포 주소)로 돌아감. Authentication > URL Configuration > Redirect URLs에 http://localhost:3000/** 추가해서 해결(Site URL은 그대로)
 - 2026-12-12 카카오 KOE205(설정하지 않은 동의항목): Supabase가 account_email·profile_image·profile_nickname을 항상 요청함. 카카오 앱을 비즈 앱으로 전환(앱 아이콘 등록 후 가능)하고 동의항목 3개 모두 설정해서 해결
