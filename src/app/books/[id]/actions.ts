@@ -126,3 +126,28 @@ export async function finishBook(bookId: string, rating: number | null, review: 
   revalidatePath(`/books/${bookId}`);
   return { ok: true };
 }
+
+export type DeleteBookResult = { ok: true } | { error: string };
+
+// 내 서재에서 책을 지운다. RLS가 남의 책은 지우지 못하게 막는다
+// 그 책의 기록(notes)은 notes.user_book_id의 ON DELETE CASCADE로 함께 지워진다(PRD 데이터 규칙, notes 테이블을 만들 때 설정)
+export async function deleteBook(bookId: string): Promise<DeleteBookResult> {
+  if (typeof bookId !== "string") return { error: "책을 찾을 수 없어요. 서재에서 다시 열어 주세요." };
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims?.sub) return { error: "로그인이 필요해요. 다시 로그인해 주세요." };
+
+  const { data, error } = await supabase.from("user_books").delete().eq("id", bookId).select("id");
+
+  if (error) {
+    console.error("책 삭제 실패", error);
+    return { error: "삭제하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  }
+  // 지운 책이 없으면: 이미 지운 책이거나 내 책이 아님
+  if (data.length === 0) return { error: "책을 찾을 수 없어요. 서재에서 다시 열어 주세요." };
+
+  revalidatePath("/library");
+  revalidatePath(`/books/${bookId}`);
+  return { ok: true };
+}

@@ -40,7 +40,7 @@ export const getMyBook = cache(async (id: string): Promise<MyBookDetail | null> 
 
   // 불러오기 실패는 error.tsx(오류 + 다시 시도)가 보여 준다
   if (error) {
-    console.error("책 불러오기 실패", error);
+    console.error("책 불러오기 실패", error.message, error.code, error.details);
     throw new Error("책을 불러오지 못했어요");
   }
   if (!b) return null;
@@ -72,7 +72,7 @@ export const getMyBooks = cache(async (): Promise<MyBook[]> => {
 
   // 불러오기 실패는 error.tsx(오류 + 다시 시도)가 보여 준다
   if (error) {
-    console.error("서재 불러오기 실패", error);
+    console.error("서재 불러오기 실패", error.message, error.code, error.details);
     throw new Error("서재를 불러오지 못했어요");
   }
 

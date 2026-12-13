@@ -10,10 +10,11 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { progressPercent } from "@/app/library/book-info";
 import { getMyBook } from "@/app/library/my-books";
 
+import { DeleteBookButton } from "./delete-book-button";
 import { PageRecorder } from "./page-recorder";
 import { StatusPicker } from "./status-picker";
 
-// 책 상세 내용: 표지·제목·저자·출판사·상태 배지, 진행 카드, 버튼 두 개 (UI.md 6장)
+// 책 상세 내용: 표지·제목·저자·출판사·상태 배지, 진행 카드, 버튼 두 개, 맨 아래 "서재에서 삭제" (UI.md 6장)
 // "내 기록 N" + 기록 목록은 기록(notes) 기능(F4)을 만들 때 붙인다
 export async function BookDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -76,6 +77,9 @@ export async function BookDetail({ params }: { params: Promise<{ id: string }> }
           밑줄·메모 추가
         </Button>
       </div>
+
+      {/* 기록 목록(F4)이 생기면 그 아래, 화면 맨 아래에 둔다 */}
+      <DeleteBookButton bookId={book.id} />
     </>
   );
 }
