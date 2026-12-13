@@ -15,11 +15,13 @@ export type MyBook = {
   currentPage: number;
   totalPages: number | null;
   finishedAt: string | null;
+  rating: number | null;
 };
 
 export type MyBookDetail = MyBook & {
   publisher: string | null;
   startedAt: string | null;
+  oneLineReview: string | null;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -32,7 +34,7 @@ export const getMyBook = cache(async (id: string): Promise<MyBookDetail | null> 
   const supabase = await createClient();
   const { data: b, error } = await supabase
     .from("user_books")
-    .select("id, title, authors, publisher, thumbnail_url, status, current_page, total_pages, started_at, finished_at")
+    .select("id, title, authors, publisher, thumbnail_url, status, current_page, total_pages, started_at, finished_at, rating, one_line_review")
     .eq("id", id)
     .maybeSingle();
 
@@ -54,6 +56,8 @@ export const getMyBook = cache(async (id: string): Promise<MyBookDetail | null> 
     totalPages: b.total_pages,
     startedAt: b.started_at,
     finishedAt: b.finished_at,
+    rating: b.rating,
+    oneLineReview: b.one_line_review,
   };
 });
 
@@ -63,7 +67,7 @@ export const getMyBooks = cache(async (): Promise<MyBook[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("user_books")
-    .select("id, title, authors, thumbnail_url, status, current_page, total_pages, finished_at")
+    .select("id, title, authors, thumbnail_url, status, current_page, total_pages, finished_at, rating")
     .order("created_at", { ascending: false });
 
   // 불러오기 실패는 error.tsx(오류 + 다시 시도)가 보여 준다
@@ -81,5 +85,6 @@ export const getMyBooks = cache(async (): Promise<MyBook[]> => {
     currentPage: b.current_page,
     totalPages: b.total_pages,
     finishedAt: b.finished_at,
+    rating: b.rating,
   }));
 });

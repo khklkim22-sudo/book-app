@@ -2,10 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 
+import { readingDay } from "@/lib/reading-day";
 import { createClient } from "@/lib/supabase/server";
 
 import type { BookStatus } from "@/app/library/my-books";
 
+import { checkFinish, type FinishErrors } from "./finish";
 import { checkPages, type PagesErrors } from "./pages";
 
 export type ChangeStatusResult = { ok: true } | { error: string };
@@ -65,6 +67,57 @@ export async function recordPages(
 
   if (error) {
     console.error("읽은 페이지 저장 실패", error);
+    return { error: "저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  }
+  if (data.length === 0) return { error: "책을 찾을 수 없어요. 서재에서 다시 열어 주세요." };
+
+  revalidatePath("/library");
+  revalidatePath(`/books/${bookId}`);
+  return { ok: true };
+}
+
+export type FinishBookResult = { ok: true } | { error: string; fieldErrors?: FinishErrors };
+
+// 완독 처리: 상태 '완독' + 별점·한줄평 + 완독 날짜(오늘, 새벽 4시 기준) (PRD Q7)
+// 전체 쪽수를 알면 읽은 페이지를 전체 쪽수로 채운다. 이미 완독한 책이면 별점·한줄평만 고치고 완독 날짜는 그대로
+export async function finishBook(bookId: string, rating: number | null, review: string): Promise<FinishBookResult> {
+  if (typeof bookId !== "string" || (rating !== null && typeof rating !== "number") || typeof review !== "string") {
+    return { error: "입력값을 읽지 못했어요. 다시 시도해 주세요." };
+  }
+  const check = checkFinish(rating, review);
+  if (!check.ok) return { error: "입력한 값을 확인해 주세요.", fieldErrors: check.errors };
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims?.sub) return { error: "로그인이 필요해요. 다시 로그인해 주세요." };
+
+  // 전체 쪽수·지금 상태를 알아야 해서 먼저 읽는다(RLS로 내 책만)
+  const { data: book, error: readError } = await supabase
+    .from("user_books")
+    .select("status, total_pages, finished_at")
+    .eq("id", bookId)
+    .maybeSingle();
+  if (readError) {
+    console.error("완독 처리: 책 읽기 실패", readError);
+    return { error: "저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  }
+  if (!book) return { error: "책을 찾을 수 없어요. 서재에서 다시 열어 주세요." };
+
+  const alreadyDone = book.status === "done" && book.finished_at;
+  const { data, error } = await supabase
+    .from("user_books")
+    .update({
+      status: "done",
+      rating: check.rating,
+      one_line_review: check.review,
+      finished_at: alreadyDone ? book.finished_at : readingDay(),
+      ...(book.total_pages ? { current_page: book.total_pages } : {}),
+    })
+    .eq("id", bookId)
+    .select("id");
+
+  if (error) {
+    console.error("완독 처리 실패", error);
     return { error: "저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
   }
   if (data.length === 0) return { error: "책을 찾을 수 없어요. 서재에서 다시 열어 주세요." };

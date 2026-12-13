@@ -70,7 +70,15 @@ function RecentFinished({ books }: { books: MyBook[] }) {
                       <p className="line-clamp-1 text-sub text-text-sub">{book.authors.join(", ")}</p>
                     )}
                     {book.finishedAt && (
-                      <p className="text-sub text-text-sub">{formatMonthDay(book.finishedAt)} 완독</p>
+                      <p className="text-sub text-text-sub">
+                        {formatMonthDay(book.finishedAt)} 완독
+                        {book.rating !== null && (
+                          <>
+                            {" · "}
+                            <span aria-label={`별점 ${book.rating}점`}>★ {book.rating}</span>
+                          </>
+                        )}
+                      </p>
                     )}
                   </div>
                 </Link>

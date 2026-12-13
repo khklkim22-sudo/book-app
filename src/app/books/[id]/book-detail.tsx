@@ -49,6 +49,8 @@ export async function BookDetail({ params }: { params: Promise<{ id: string }> }
             status={book.status}
             startedAt={book.startedAt}
             finishedAt={book.finishedAt}
+            rating={book.rating}
+            oneLineReview={book.oneLineReview}
           />
         </div>
       </section>
