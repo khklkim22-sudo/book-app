@@ -9,7 +9,7 @@ import { AllNotes, AllNotesSkeleton, NoteCount } from "./all-notes";
 import { LibraryContent, LibraryContentSkeleton, TotalCount } from "./library-content";
 import { LibraryViewSwitch } from "./library-view-switch";
 import { SearchInput } from "./search/search-box";
-import { readNoteQuery, readView } from "./view";
+import { readNoteChip, readNoteQuery, readView } from "./view";
 
 export const metadata: Metadata = { title: "내 서재 · 독서 기록" };
 
@@ -45,7 +45,7 @@ async function Library({ searchParams }: { searchParams: PageProps<"/library">["
 
       {view === "notes" ? (
         <Suspense fallback={<AllNotesSkeleton />}>
-          <AllNotes query={readNoteQuery(params)} />
+          <AllNotes query={readNoteQuery(params)} chip={readNoteChip(params)} />
         </Suspense>
       ) : (
         <>

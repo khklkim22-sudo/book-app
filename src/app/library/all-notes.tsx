@@ -3,13 +3,16 @@ import Link from "next/link";
 import { NotebookPenIcon, SearchXIcon } from "lucide-react";
 
 import { Card } from "@/components/card";
+import { chipToggleClass } from "@/components/emotion-chip-picker";
 import { NoteCard } from "@/components/note-card";
 import { EmptyState, LoadingState, Skeleton } from "@/components/screen-states";
 import { buttonVariants } from "@/components/ui/button";
+import { EMOTIONS, type Emotion } from "@/lib/emotions";
 
 import { getMyBooks } from "./my-books";
-import { filterNotes, getMyNotes } from "./my-notes";
+import { filterNotes, filterNotesByChip, getMyNotes } from "./my-notes";
 import { SearchInput } from "./search/search-box";
+import { notesHref } from "./view";
 
 // 제목 옆 "기록 N개" (서재 '기록' 쪽)
 export async function NoteCount() {
@@ -19,8 +22,9 @@ export async function NoteCount() {
 
 // 서재 '기록' 쪽: 기록 검색창 + 모든 책의 기록 카드를 날짜순으로 (PRD F4 날짜순 목록·키워드 검색, UI.md 6장)
 // 검색어(query)가 있으면 밑줄 문장·내 생각에 그 글자가 들어간 기록만 보인다.
+// 감정 칩(chip, PRD F6)을 고르면 그 칩이 붙은 기록만. 검색어와 함께 쓰면 둘 다 맞는 기록만.
 // 카드 위 책 제목을 누르면 책 상세로. 거기서 "‹ 서재"를 누르면 다시 '기록' 쪽으로 돌아온다(?from=notes)
-export async function AllNotes({ query }: { query: string }) {
+export async function AllNotes({ query, chip }: { query: string; chip: Emotion | null }) {
   const [notes, books] = await Promise.all([getMyNotes(), getMyBooks()]);
 
   if (notes.length === 0) {
@@ -50,34 +54,70 @@ export async function AllNotes({ query }: { query: string }) {
     );
   }
 
-  const shown = query ? filterNotes(notes, query) : notes;
+  const searched = query ? filterNotes(notes, query) : notes;
+  const shown = chip ? filterNotesByChip(searched, chip) : searched;
+  const chipLabel = chip ? EMOTIONS.find((e) => e.key === chip)?.label : null;
+
+  // 결과 개수 줄: "'공감' 기록 3개" / "'용기' 검색 결과 2개" / "'공감' · '용기' 검색 결과 1개"
+  let summary: React.ReactNode = null;
+  if (query) {
+    summary = (
+      <>
+        {chipLabel && <>&lsquo;{chipLabel}&rsquo; · </>}&lsquo;{query}&rsquo; 검색 결과 {shown.length}개
+      </>
+    );
+  } else if (chipLabel) {
+    summary = (
+      <>
+        &lsquo;{chipLabel}&rsquo; 기록 {shown.length}개
+      </>
+    );
+  }
 
   return (
     <>
-      <NoteSearchBox query={query} />
+      <NoteSearchBox query={query} chip={chip} />
+      <NoteChipFilter query={query} chip={chip} />
 
-      {query && (
-        <div className="-my-3 flex items-center justify-between gap-2">
+      {summary && (
+        <div className="-my-3 flex min-h-11 items-center justify-between gap-2">
           <p className="min-w-0 truncate text-sub text-text-sub" aria-live="polite">
-            &lsquo;{query}&rsquo; 검색 결과 {shown.length}개
+            {summary}
           </p>
-          <Link
-            href="/library?view=notes"
-            className="-mr-2 flex h-11 shrink-0 items-center rounded-lg px-2 text-sub text-text-sub active:bg-track"
-          >
-            검색 지우기
-          </Link>
+          {query && (
+            <Link
+              href={notesHref({ chip })}
+              className="-mr-2 flex h-11 shrink-0 items-center rounded-lg px-2 text-sub text-text-sub active:bg-track"
+            >
+              검색 지우기
+            </Link>
+          )}
         </div>
       )}
 
       {shown.length === 0 ? (
-        <EmptyState
-          icon={SearchXIcon}
-          title="결과 없음"
-          description="이 단어가 들어간 기록이 없어요. 다른 단어로 찾아보세요."
-        />
+        chip ? (
+          <EmptyState
+            icon={SearchXIcon}
+            title="결과 없음"
+            description={
+              query ? "이 칩과 단어에 맞는 기록이 없어요." : "이 칩이 붙은 기록이 없어요."
+            }
+            action={
+              <Link href={notesHref({ query })} className={buttonVariants({ variant: "secondary" })}>
+                칩 해제
+              </Link>
+            }
+          />
+        ) : (
+          <EmptyState
+            icon={SearchXIcon}
+            title="결과 없음"
+            description="이 단어가 들어간 기록이 없어요. 다른 단어로 찾아보세요."
+          />
+        )
       ) : (
-        <ul aria-label={query ? "검색 결과" : "모든 기록"} className="flex flex-col gap-4">
+        <ul aria-label={query || chip ? "검색 결과" : "모든 기록"} className="flex flex-col gap-4">
           {shown.map((note) => (
             <li key={note.id}>
               <NoteCard
@@ -94,12 +134,37 @@ export async function AllNotes({ query }: { query: string }) {
 }
 
 // 기록 검색창: 검색어를 입력하고 Enter → /library?view=notes&q=검색어 (책 검색과 같은 모양, UI.md 5장)
-function NoteSearchBox({ query }: { query: string }) {
+// 고른 감정 칩이 있으면 함께 보내서 검색해도 칩이 풀리지 않게 한다
+function NoteSearchBox({ query, chip }: { query: string; chip: Emotion | null }) {
   return (
     <Form action="/library" role="search" className="-mt-2">
       <input type="hidden" name="view" value="notes" />
+      {chip && <input type="hidden" name="chip" value={chip} />}
       <SearchInput key={query} defaultValue={query} aria-label="기록 검색" placeholder="밑줄, 내 생각에서 찾기" />
     </Form>
+  );
+}
+
+// 감정 칩 걸러보기 (PRD F6, UI.md 칩): 칩 4개. 누르면 그 칩만, 고른 칩을 다시 누르면 해제(한 번에 하나).
+// 주소에 남겨서(&chip=) 새로고침·뒤로가기에도 유지. 검색어는 그대로 둔다
+function NoteChipFilter({ query, chip }: { query: string; chip: Emotion | null }) {
+  return (
+    <nav aria-label="감정 칩으로 걸러보기" className="-mt-2 flex flex-wrap gap-2">
+      {EMOTIONS.map((e) => {
+        const active = e.key === chip;
+        return (
+          <Link
+            key={e.key}
+            href={notesHref({ query, chip: active ? null : e.key })}
+            aria-current={active ? true : undefined}
+            className={chipToggleClass(active)}
+            scroll={false}
+          >
+            {e.label}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -108,6 +173,7 @@ export function AllNotesSkeleton() {
   return (
     <LoadingState className="-mt-2 flex flex-col gap-4">
       <Skeleton className="h-11 w-full" />
+      <Skeleton className="h-11 w-3/4" />
       {[0, 1, 2].map((i) => (
         <Card key={i} className="flex flex-col gap-3">
           <Skeleton className="h-4 w-1/2" />

@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 
 import type { NoteCardData } from "@/components/note-card";
-import { normalizeEmotions } from "@/lib/emotions";
+import { normalizeEmotions, type Emotion } from "@/lib/emotions";
 import { createClient } from "@/lib/supabase/server";
 
 import { getMyBooks } from "./my-books";
@@ -52,4 +52,9 @@ export function filterNotes(notes: MyNote[], query: string): MyNote[] {
   return notes.filter(
     (n) => (n.quote ?? "").toLowerCase().includes(q) || (n.thought ?? "").toLowerCase().includes(q)
   );
+}
+
+// 감정 칩 걸러보기: 그 칩이 붙은 기록만 (PRD F6). 이미 불러온 전체 기록에서 고른다
+export function filterNotesByChip(notes: MyNote[], chip: Emotion): MyNote[] {
+  return notes.filter((n) => n.emotions.includes(chip));
 }
