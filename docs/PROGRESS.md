@@ -1,6 +1,7 @@
 # PROGRESS
 
 ## 현재 단계
+- **PWA 설정 코드 완료(2026-12-14)**: 홈 화면 추가·아이콘·전체 화면. 배포 후 휴대폰에서 확인 필요
 - **1차 완료(2026-12-14)**: F1~F5 체크리스트·완료 기준 모두 완료, 1차 마무리 점검 완료, 배포 주소에 반영
 - 1차 마무리 완료(2026-12-13): 빌드·배포 후 휴대폰에서 확인
 - F1 로그인 완료. F2 서재·진행률: 책 검색·담기, 서재, 책 상세, 읽은 페이지, 완독 처리 완료. 책 삭제 완료. F2 체크리스트 모두 완료
@@ -11,7 +12,8 @@
 ## 다음 단계
 - 남은 정리(1차 기능과 무관)
   - 새벽 4시 시험 기록이 아직 남아 있음(2026-12-14 기준, 12월 10일 칸 "기록 1개"): notes에서 thought = '[시험] 새벽 4시 확인용 기록' 1개. 지울 때는 먼저 select로 1줄 확인, 삭제 전 사용자 확인
-- 다음 차수 후보: PWA(홈 화면에 추가) 설정(PRD Q17에서 미룸), PRD 2단계(AI 대화, 의미 검색, 바코드 등록, 독서 기록표 화면 /stats 등)
+- PWA 휴대폰 확인: 배포 주소를 휴대폰에서 열고 홈 화면에 추가 → 아이콘·이름 "독서 기록"·주소창 없이 열리는지
+- 다음 차수 후보: PRD 2단계(AI 대화, 의미 검색, 바코드 등록, 독서 기록표 화면 /stats 등)
 - 로컬에서 'Runtime WorkerExitError ... code: 3221225794'가 나면 메모리 부족(Windows 커밋 메모리 바닥). 컴퓨터 재시작 또는 Edge·VS Code 창 정리 후 npm run dev 다시 시작
 - 출시 전 할 일: Google Auth Platform 앱을 '테스트'에서 '게시'로 바꾸기(지금은 테스트 사용자로 등록한 Gmail만 로그인 가능)
 - 시작 전에 직접 할 일
@@ -22,10 +24,11 @@
   - [ ] claude.ai 채팅 프로젝트: 설명에서 '(1주일)' 삭제, 지침 입력, 지식 베이스에 PRD·UI·TECH_STACK·DECISIONS·CLAUDE.md 올리기
 
 ## 결정이 남은 질문
-- PRD.md 8장 남은 질문 Q1, Q18 (Q17 PWA는 다음으로 미룸, 2026-12-13)
+- PRD.md 8장 남은 질문 Q1, Q18
 - UI.md 질문 Q6, Q8~Q9
 
 ## 완료
+- 2026-12-14 PWA 설정 코드: src/app/manifest.ts(이름 "독서 기록", standalone, 바탕·상단 색 bg), 아이콘 public/icons/ 3개(scripts/make-icons.mjs, sharp는 Next.js에 포함), layout.tsx에 아이폰 설정(appleWebApp·apple-touch-icon)·viewport themeColor, proxy.ts가 manifest.webmanifest를 로그인 검사에서 뺌. 오프라인 없음. build 확인, 로그아웃 상태에서 매니페스트·아이콘 200 확인
 - 2026-12-14 1차 완료로 정리. 시험 기록 삭제는 보류(위 '남은 정리')
 - 2026-12-14 기록표 칸 색 구분 확인: SQL Editor에서 add_stopped_at 마이그레이션 실행, 홈에서 12-13 칸 파랑(완독), 책을 중단으로 바꾸면 오늘 칸 주황·누르면 "중단 1권", 안내 줄 색 확인. PRD F5 완료 기준·체크리스트 완료 표시
 - 2026-12-14 기록표 칸 색 구분 코드: 완독한 날 finish(파랑 #378ADD) > 중단한 날 stop(주황 #EF9F27) > 기록한 날 progress, 아무것도 없으면 track. 완독 점은 없앰. 안내 한 줄 "■ 기록 ■ 완독 ■ 중단", 누르면 "… · 완독 1권 · 중단 1권". 마이그레이션 20261214000000_add_stopped_at.sql(user_books.stopped_at). 상태를 '중단'으로 바꾸면 stopped_at = 오늘(이미 중단이면 그대로, 다른 상태로 바꿔도 남김). getBookDayCounts(home-data.ts). globals.css에 finish·stop 색. PRD·UI.md·DECISIONS 기록. build·lint 확인

@@ -8,6 +8,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // 이미지·아이콘 같은 정적 파일에는 실행하지 않는다
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  // 이미지·아이콘·매니페스트 같은 정적 파일에는 실행하지 않는다
+  // (매니페스트는 로그인 전에도 휴대폰이 읽어야 해서 로그인 검사에서 뺀다)
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };
