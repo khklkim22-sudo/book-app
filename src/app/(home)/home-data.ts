@@ -20,49 +20,6 @@ export async function countFinishedThisYear(year: string): Promise<number> {
   return count ?? 0;
 }
 
-export type BookDayCounts = {
-  /** 날짜별 완독한 책 수 */
-  finished: Map<string, number>;
-  /** 날짜별 중단한 책 수 */
-  stopped: Map<string, number>;
-};
-
-// 날짜 칸 하나("finished_at"/"stopped_at")가 from~to 사이인 내 책들을 날짜별로 센다
-async function countBooksByDay(column: "finished_at" | "stopped_at", from: string, to: string) {
-  const supabase = await createClient();
-  // RLS로 내 책만 온다
-  const { data, error } = await supabase.from("user_books").select(column).gte(column, from).lte(column, to);
-
-  if (error) {
-    console.error(`${column} 불러오기 실패`, error.message, error.code, error.details);
-    throw new Error("완독·중단 날짜를 불러오지 못했어요");
-  }
-  const counts = new Map<string, number>();
-  for (const row of data as Record<string, string>[]) {
-    const day = row[column];
-    counts.set(day, (counts.get(day) ?? 0) + 1);
-  }
-  return counts;
-}
-
-/** from~to(둘 다 포함, "YYYY-MM-DD") 사이에 완독·중단한 책 수를 날짜별로. 기록표 칸 색에 쓴다 (PRD F5)
- * 올해 완독과 같은 기준: 날짜(finished_at·stopped_at)가 남아 있으면 지금 상태와 상관없이 센다 */
-export async function getBookDayCounts(from: string, to: string): Promise<BookDayCounts> {
-  const [finished, stopped] = await Promise.all([
-    countBooksByDay("finished_at", from, to),
-    countBooksByDay("stopped_at", from, to),
-  ]);
-  return { finished, stopped };
-}
-
-const WEEKDAYS = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
-
-/** "2026-12-13" → "12월 13일 일요일" */
-export function formatHomeDate(day: string): string {
-  const date = new Date(`${day}T00:00:00Z`);
-  return `${date.getUTCMonth() + 1}월 ${date.getUTCDate()}일 ${WEEKDAYS[date.getUTCDay()]}`;
-}
-
 export type ReadingBook = {
   id: string;
   title: string;

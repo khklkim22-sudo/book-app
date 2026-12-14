@@ -1,52 +1,17 @@
 import Link from "next/link";
 
 import { Card } from "@/components/card";
+import { HeatmapGrid } from "@/components/heatmap-grid";
 import { LoadingState, Skeleton } from "@/components/screen-states";
 import { buttonVariants } from "@/components/ui/button";
-import { getDailyActivitySummary } from "@/lib/daily-activity";
-import { formatHomeDate, getBookDayCounts } from "./home-data";
-import { HeatmapGrid, type HeatmapCell } from "./home-heatmap-grid";
+import { getHeatmapData } from "@/lib/heatmap";
 
 const WEEKS = 15;
-
-// "YYYY-MM-DD"에 days일을 더한 날짜. 시간대 영향을 받지 않도록 UTC로만 계산한다
-function addDays(day: string, days: number): string {
-  const date = new Date(`${day}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
-
-/** 기록표 칸 날짜들: 15열(주) × 7행(일요일~토요일). 맨 오른쪽 열이 이번 주. 오늘 뒤의 날은 null(그리지 않음) */
-export function heatmapDays(today: string): (string | null)[] {
-  const weekday = new Date(`${today}T00:00:00Z`).getUTCDay(); // 0 = 일요일
-  const firstSunday = addDays(today, -weekday - (WEEKS - 1) * 7);
-  return Array.from({ length: WEEKS * 7 }, (_, i) => {
-    const day = addDays(firstSunday, i);
-    return day <= today ? day : null;
-  });
-}
 
 // 홈 기록표 카드 (PRD F5, UI.md 4·5장): 최근 15주, 기록한 날 progress / 안 한 날 track.
 // 칸 색: 완독 > 중단 > 기록 + 안내 한 줄. 오늘 칸 테두리, 칸을 누르면 아래 줄에 날짜·기록 수·완독 권수. 제목 줄 "자세히 ›"를 누르면 /stats (PRD F7)
 export async function HomeHeatmap() {
-  const { today, recordedDates, noteCounts } = await getDailyActivitySummary();
-  const days = heatmapDays(today);
-  // 기록표 첫 칸(15주 전 일요일)부터 오늘까지의 완독·중단 날짜
-  const bookDays = await getBookDayCounts(days[0]!, today);
-  const recordedCount = days.filter((day) => day && recordedDates.has(day)).length;
-  const isNewAccount = recordedDates.size === 0;
-  const cells: HeatmapCell[] = days.map((day) =>
-    day
-      ? {
-          day,
-          label: formatHomeDate(day),
-          noteCount: noteCounts.get(day) ?? 0,
-          finishedCount: bookDays.finished.get(day) ?? 0,
-          stoppedCount: bookDays.stopped.get(day) ?? 0,
-          isToday: day === today,
-        }
-      : null,
-  );
+  const { cells, recordedCount, isNewAccount } = await getHeatmapData(WEEKS);
 
   return (
     <Card className="flex flex-col gap-3">
