@@ -9,6 +9,7 @@ import { cn } from "cn";
 
 import { BookCover } from "@/components/book-cover";
 import { BottomSheet } from "@/components/bottom-sheet";
+import { EmotionChipPicker } from "@/components/emotion-chip-picker";
 import { Card } from "@/components/card";
 import { FixedBottomButton } from "@/components/fixed-bottom-button";
 import { EmptyState } from "@/components/screen-states";
@@ -27,6 +28,7 @@ import type { NoteBook } from "./note-books";
 import { PhotoSection, usePhotoExtract } from "./photo-section";
 import { useCancel } from "./use-cancel";
 import { callAction } from "@/lib/call-action";
+import { normalizeEmotions, type Emotion } from "@/lib/emotions";
 
 type Mode = "photo" | "manual";
 
@@ -36,7 +38,7 @@ const MODES: { value: Mode; label: string }[] = [
 ];
 
 // 기록 추가 화면(/notes/new): 상단바(취소/기록 추가/저장), 책 고르기 줄, 입력 방식(사진으로 / 직접 입력),
-// 밑줄 문장(직접 입력) 또는 사진에서 고른 문장(사진으로), 페이지·내 생각, 하단 고정 [기록 저장] (PRD F3, UI.md 6장)
+// 밑줄 문장(직접 입력) 또는 사진에서 고른 문장(사진으로), 페이지·내 생각·감정 칩(F6), 하단 고정 [기록 저장] (PRD F3, UI.md 6장)
 //
 // edit를 주면 기록 수정 화면(/notes/[id]/edit, PRD Q12): 제목 "기록 수정", 원래 내용이 채워진 채로,
 // 책은 바꿀 수 없고(변경 버튼 없음) 입력 방식 전환도 없이 직접 입력만. 저장하면 returnHref로 돌아간다.
@@ -46,6 +48,7 @@ export type NoteEdit = {
   quote: string | null;
   thought: string | null;
   page: number | null;
+  emotions: Emotion[];
   /** 저장·취소 후 돌아갈 화면 (책 상세 또는 서재 '기록') */
   returnHref: string;
 };
@@ -70,6 +73,7 @@ export function NoteForm({
   const [quoteFromPhoto, setQuoteFromPhoto] = useState(false);
   const [thought, setThought] = useState(edit?.thought ?? "");
   const [page, setPage] = useState(edit?.page ? String(edit.page) : "");
+  const [emotions, setEmotions] = useState<Emotion[]>(normalizeEmotions(edit?.emotions));
   const [errors, setErrors] = useState<NoteErrors>({});
   const [saving, setSaving] = useState(false);
   const cancel = useCancel(edit ? edit.returnHref : initialBookId ? `/books/${initialBookId}` : "/");
@@ -108,8 +112,8 @@ export function NoteForm({
     setSaving(true);
     const result = await callAction(
       edit
-        ? updateNote(edit.noteId, quoteToSave, thought, page)
-        : createNote(book.id, quoteToSave, thought, page, source)
+        ? updateNote(edit.noteId, quoteToSave, thought, page, emotions)
+        : createNote(book.id, quoteToSave, thought, page, source, emotions)
     );
 
     if ("error" in result) {
@@ -210,6 +214,8 @@ export function NoteForm({
           // 둘 다 비었을 때 안내 문구는 밑줄 문장 아래에 한 번만 보이고, 테두리는 두 칸 모두 빨갛게
           aria-invalid={errors.content ? true : undefined}
         />
+
+        <EmotionChipPicker value={emotions} onChange={setEmotions} disabled={saving} />
       </form>
 
       {edit && <DeleteNoteButton noteId={edit.noteId} returnHref={edit.returnHref} disabled={saving} />}

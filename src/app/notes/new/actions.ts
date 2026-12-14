@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { normalizeEmotions } from "@/lib/emotions";
 import { createClient } from "@/lib/supabase/server";
 
 import { checkNote, type NoteErrors } from "./check-note";
@@ -15,15 +16,18 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // 기록을 저장한다 (PRD F3). source: 직접 입력(manual) / 사진에서 고른 문장(photo)
 // - 누구의 기록인지(user_id)와 기록 날짜(새벽 4시 기준)는 데이터베이스가 기본값으로 채운다
 // - 남의 책을 고르면 데이터베이스 연결 규칙(user_book_id + user_id)이 막는다
+// - emotions: 감정 칩(PRD F6). 허용된 4개만, 중복 없이, 정해진 순서로 저장
 export async function createNote(
   bookId: string,
   quoteText: string,
   thoughtText: string,
   pageText: string,
-  source: "manual" | "photo" = "manual"
+  source: "manual" | "photo" = "manual",
+  emotions: string[] = []
 ): Promise<CreateNoteResult> {
   if (
     (source !== "manual" && source !== "photo") ||
+    !Array.isArray(emotions) ||
     typeof bookId !== "string" ||
     typeof quoteText !== "string" ||
     typeof thoughtText !== "string" ||
@@ -47,6 +51,7 @@ export async function createNote(
     thought: check.thought,
     page: check.page,
     source,
+    emotions: normalizeEmotions(emotions),
   });
 
   if (error) {
@@ -61,16 +66,18 @@ export async function createNote(
   return { ok: true };
 }
 
-// 기록을 고친다 (PRD F4, Q12). 밑줄 문장·내 생각·페이지만 바뀌고,
+// 기록을 고친다 (PRD F4, Q12, F6). 밑줄 문장·내 생각·페이지·감정 칩만 바뀌고,
 // 책·기록 날짜(record_date)·입력 방식(source)은 처음 그대로. 남의 기록은 RLS가 막아 0개가 바뀐다
 export async function updateNote(
   noteId: string,
   quoteText: string,
   thoughtText: string,
-  pageText: string
+  pageText: string,
+  emotions: string[]
 ): Promise<UpdateNoteResult> {
   if (
     typeof noteId !== "string" ||
+    !Array.isArray(emotions) ||
     typeof quoteText !== "string" ||
     typeof thoughtText !== "string" ||
     typeof pageText !== "string"
@@ -89,7 +96,7 @@ export async function updateNote(
 
   const { data, error } = await supabase
     .from("notes")
-    .update({ quote: check.quote, thought: check.thought, page: check.page })
+    .update({ quote: check.quote, thought: check.thought, page: check.page, emotions: normalizeEmotions(emotions) })
     .eq("id", noteId)
     .select("user_book_id")
     .maybeSingle();

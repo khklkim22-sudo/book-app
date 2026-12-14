@@ -1,5 +1,6 @@
 import "server-only";
 
+import { normalizeEmotions, type Emotion } from "@/lib/emotions";
 import { createClient } from "@/lib/supabase/server";
 
 import type { NoteBook } from "@/app/notes/new/note-books";
@@ -10,6 +11,7 @@ export type EditableNote = {
   quote: string | null;
   thought: string | null;
   page: number | null;
+  emotions: Emotion[];
   book: NoteBook;
 };
 
@@ -23,7 +25,7 @@ export async function getEditableNote(id: string): Promise<EditableNote | null> 
   const supabase = await createClient();
   const { data: n, error } = await supabase
     .from("notes")
-    .select("id, user_book_id, quote, thought, page")
+    .select("id, user_book_id, quote, thought, page, emotions")
     .eq("id", id)
     .maybeSingle();
 
@@ -51,6 +53,7 @@ export async function getEditableNote(id: string): Promise<EditableNote | null> 
     quote: n.quote,
     thought: n.thought,
     page: n.page,
+    emotions: normalizeEmotions(n.emotions),
     book: {
       id: b.id,
       title: b.title,

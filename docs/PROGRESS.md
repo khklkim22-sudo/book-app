@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## 현재 단계
-- **2단계 시작(2026-12-14)**: 첫 기능 F6 감정 칩. PRD에 명세·체크리스트 작성(칩 4개, 직접 태그 없음, 서재 '기록' 쪽 걸러보기). 체크리스트 1번(notes.emotions + 칩 색) 완료. 다음: 2번(기록 추가·수정에서 칩 고르기·저장)
+- **2단계 시작(2026-12-14)**: 첫 기능 F6 감정 칩. PRD에 명세·체크리스트 작성(칩 4개, 직접 태그 없음, 서재 '기록' 쪽 걸러보기). 체크리스트 1번(notes.emotions + 칩 색)·2번(기록 추가·수정에서 칩 고르기·저장) 완료. 다음: 3번(기록 카드에 칩 표시)
 - **PWA 설정 완료(2026-12-14)**: 홈 화면 추가·아이콘·전체 화면. 배포 후 휴대폰에서 확인
 - **1차 완료(2026-12-14)**: F1~F5 체크리스트·완료 기준 모두 완료, 1차 마무리 점검 완료, 배포 주소에 반영
 - 1차 마무리 완료(2026-12-13): 빌드·배포 후 휴대폰에서 확인
@@ -29,6 +29,7 @@
 - UI.md 질문 Q6, Q8~Q9
 
 ## 완료
+- 2026-12-14 F6 감정 칩 2번: 기록 추가·수정의 '내 생각' 아래 "감정" + 칩 4개(켜고 끄기, 여러 개, 상태 칩과 같은 모양). src/components/emotion-chip-picker.tsx(EmotionChipPicker, ChipToggle은 4번 걸러보기에서 재사용 예정). createNote·updateNote가 emotions 저장(서버에서 normalizeEmotions로 허용 값·순서 정리), 수정 화면은 기존 칩을 켠 채로 열림. 로컬 확인: 칩 2개 저장 후 수정 화면에 켜져 있음, 끄고 저장 유지, 칩 없이 저장. build·lint 확인
 - 2026-12-14 F6 감정 칩 1번: 마이그레이션 20261214010000_add_note_emotions.sql(notes.emotions text[] 기본 빈 목록, 허용 값 empathy·question·apply·reread, 중복 금지 함수 text_array_is_distinct) SQL Editor 실행, 기존 기록 emotions {} 확인. globals.css에 chip-empathy·chip-question·chip-apply 바탕/글자 색. src/lib/emotions.ts(칩 이름·순서·색, normalizeEmotions). build·lint 확인
 - 2026-12-14 PWA 휴대폰 확인: 배포 주소에서 홈 화면에 추가, 아이콘·이름 "독서 기록"·주소창 없이 열림 확인
 - 2026-12-14 PWA 설정 코드: src/app/manifest.ts(이름 "독서 기록", standalone, 바탕·상단 색 bg), 아이콘 public/icons/ 3개(scripts/make-icons.mjs, sharp는 Next.js에 포함), layout.tsx에 아이폰 설정(appleWebApp·apple-touch-icon)·viewport themeColor, proxy.ts가 manifest.webmanifest를 로그인 검사에서 뺌. 오프라인 없음. build 확인, 로그아웃 상태에서 매니페스트·아이콘 200 확인

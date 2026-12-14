@@ -54,7 +54,14 @@ async function EditNoteLoader({
     <NoteForm
       books={[note.book]}
       initialBookId={note.book.id}
-      edit={{ noteId: note.id, quote: note.quote, thought: note.thought, page: note.page, returnHref }}
+      edit={{
+        noteId: note.id,
+        quote: note.quote,
+        thought: note.thought,
+        page: note.page,
+        emotions: note.emotions,
+        returnHref,
+      }}
     />
   );
 }
