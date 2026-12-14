@@ -25,6 +25,8 @@
   --color-accent-text: #085041;
   --color-accent-text-strong: #04342c;
   --color-danger: #a32d2d;
+  --color-finish: #378add;
+  --color-stop: #ef9f27;
 
   /* 로그인 버튼 전용 색 (카카오 디자인 가이드) */
   --color-kakao: #fee500;

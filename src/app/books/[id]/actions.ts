@@ -16,6 +16,8 @@ export type ChangeStatusResult = { ok: true } | { error: string };
 const CHANGEABLE: BookStatus[] = ["want", "reading", "stopped"];
 
 // 내 책의 상태를 바꾼다. RLS가 남의 책은 바꾸지 못하게 막는다
+// '중단'으로 바꾸면 중단 날짜(stopped_at) = 오늘(새벽 4시 기준). 이미 중단인 책이면 날짜 그대로.
+// 다른 상태로 바꿔도 중단 날짜는 지우지 않는다(완독 날짜와 같은 규칙, PRD F2)
 export async function changeBookStatus(bookId: string, status: BookStatus): Promise<ChangeStatusResult> {
   // 브라우저에서 온 값이라 한 번 더 확인한다
   if (typeof bookId !== "string" || !CHANGEABLE.includes(status)) {
@@ -26,7 +28,27 @@ export async function changeBookStatus(bookId: string, status: BookStatus): Prom
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims?.claims?.sub) return { error: "로그인이 필요해요. 다시 로그인해 주세요." };
 
-  const { data, error } = await supabase.from("user_books").update({ status }).eq("id", bookId).select("id");
+  // 중단으로 바꿀 때만: 이미 중단인지 알아야 해서 먼저 읽는다(RLS로 내 책만)
+  let stoppedAt: string | undefined;
+  if (status === "stopped") {
+    const { data: book, error: readError } = await supabase
+      .from("user_books")
+      .select("status")
+      .eq("id", bookId)
+      .maybeSingle();
+    if (readError) {
+      console.error("상태 변경 전 책 읽기 실패", readError);
+      return { error: "상태를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요." };
+    }
+    if (!book) return { error: "책을 찾을 수 없어요. 서재에서 다시 열어 주세요." };
+    if (book.status !== "stopped") stoppedAt = readingDay();
+  }
+
+  const { data, error } = await supabase
+    .from("user_books")
+    .update(stoppedAt ? { status, stopped_at: stoppedAt } : { status })
+    .eq("id", bookId)
+    .select("id");
 
   if (error) {
     console.error("상태 변경 실패", error);
