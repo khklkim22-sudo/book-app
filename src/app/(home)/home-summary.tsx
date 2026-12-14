@@ -1,5 +1,5 @@
-import { Card } from "@/components/card";
 import { LoadingState, Skeleton } from "@/components/screen-states";
+import { StatCard, StatCardsSkeleton } from "@/components/stat-card";
 import { getDailyActivitySummary } from "@/lib/daily-activity";
 import { countFinishedThisYear, formatHomeDate } from "./home-data";
 
@@ -22,28 +22,15 @@ export async function HomeSummary() {
       </div>
 
       <div className="flex flex-col gap-2">
-        {/* 1차에는 눌러도 이동하지 않는다(/stats는 2단계) */}
+        {/* 누르면 독서 기록표(/stats)로 (PRD F7) */}
         <div className="grid grid-cols-3 gap-2">
-          <StatCard label="연속 기록" value={summary.streak} unit="일" />
-          <StatCard label="이번 달 기록일" value={summary.monthDays} unit="일" />
-          <StatCard label="올해 완독" value={finished} unit="권" />
+          <StatCard label="연속 기록" value={summary.streak} unit="일" href="/stats" />
+          <StatCard label="이번 달 기록일" value={summary.monthDays} unit="일" href="/stats" />
+          <StatCard label="올해 완독" value={finished} unit="권" href="/stats" />
         </div>
         {showRestart && <p className="text-sub text-text-sub">다시 시작해 볼까요?</p>}
       </div>
     </>
-  );
-}
-
-// UI.md 5장 숫자 카드: 이름(sub) + 큰 숫자(stat)
-function StatCard({ label, value, unit }: { label: string; value: number; unit: string }) {
-  return (
-    <Card className="flex flex-col gap-1">
-      <p className="text-sub text-text-sub">{label}</p>
-      <p>
-        <span className="text-stat text-primary">{value}</span>
-        <span className="ml-1 text-body">{unit}</span>
-      </p>
-    </Card>
   );
 }
 
@@ -57,14 +44,7 @@ export function HomeSummarySkeleton() {
         </LoadingState>
         <h1 className="text-title">{TITLE}</h1>
       </div>
-      <LoadingState className="grid grid-cols-3 gap-2">
-        {[0, 1, 2].map((i) => (
-          <Card key={i} className="flex flex-col gap-2">
-            <Skeleton className="h-4 w-16" />
-            <Skeleton className="h-8 w-10" />
-          </Card>
-        ))}
-      </LoadingState>
+      <StatCardsSkeleton />
     </>
   );
 }

@@ -7,7 +7,13 @@ import { BookOpenIcon, HouseIcon, PlusIcon, UserIcon } from "lucide-react"
 import { cn } from "cn"
 
 const TABS = [
-  { href: "/", label: "홈", icon: HouseIcon, match: (p: string) => p === "/" },
+  {
+    href: "/",
+    label: "홈",
+    icon: HouseIcon,
+    // 독서 기록표(/stats)는 홈 하위 화면이라 '홈' 탭 (UI.md 6장)
+    match: (p: string) => p === "/" || p.startsWith("/stats"),
+  },
   {
     href: "/library",
     label: "서재",

@@ -27,7 +27,7 @@ export function heatmapDays(today: string): (string | null)[] {
 }
 
 // 홈 기록표 카드 (PRD F5, UI.md 4·5장): 최근 15주, 기록한 날 progress / 안 한 날 track.
-// 칸 색: 완독 > 중단 > 기록 + 안내 한 줄. 오늘 칸 테두리, 칸을 누르면 아래 줄에 날짜·기록 수·완독 권수. 1차는 다른 화면으로 이동하지 않는다
+// 칸 색: 완독 > 중단 > 기록 + 안내 한 줄. 오늘 칸 테두리, 칸을 누르면 아래 줄에 날짜·기록 수·완독 권수. 제목 줄 "자세히 ›"를 누르면 /stats (PRD F7)
 export async function HomeHeatmap() {
   const { today, recordedDates, noteCounts } = await getDailyActivitySummary();
   const days = heatmapDays(today);
@@ -50,7 +50,14 @@ export async function HomeHeatmap() {
 
   return (
     <Card className="flex flex-col gap-3">
-      <h2 className="text-subtitle">기록표</h2>
+      {/* 제목 줄을 누르면 독서 기록표(/stats)로 (PRD F7). 칸은 눌러서 그 날 결과를 보는 데 쓰므로 제목 줄만 링크 */}
+      <Link
+        href="/stats"
+        className="-mx-2 -my-2 flex h-11 items-center justify-between rounded-lg px-2 active:bg-track"
+      >
+        <h2 className="text-subtitle">기록표</h2>
+        <span className="text-sub text-text-sub">자세히 ›</span>
+      </Link>
 
       <HeatmapGrid
         cells={cells}
