@@ -4,7 +4,7 @@ import { Card } from "@/components/card";
 import { LoadingState, Skeleton } from "@/components/screen-states";
 import { buttonVariants } from "@/components/ui/button";
 import { getDailyActivitySummary } from "@/lib/daily-activity";
-import { formatHomeDate } from "./home-data";
+import { formatHomeDate, getFinishedCounts } from "./home-data";
 import { HeatmapGrid, type HeatmapCell } from "./home-heatmap-grid";
 
 const WEEKS = 15;
@@ -27,15 +27,23 @@ export function heatmapDays(today: string): (string | null)[] {
 }
 
 // 홈 기록표 카드 (PRD F5, UI.md 4·5장): 최근 15주, 기록한 날 progress / 안 한 날 track.
-// 오늘 칸 테두리, 칸을 누르면 아래 줄에 날짜. 1차는 다른 화면으로 이동하지 않는다
+// 완독한 날은 칸 가운데 점 + 안내 한 줄. 오늘 칸 테두리, 칸을 누르면 아래 줄에 날짜·기록 수·완독 권수. 1차는 다른 화면으로 이동하지 않는다
 export async function HomeHeatmap() {
-  const { today, recordedDates } = await getDailyActivitySummary();
+  const { today, recordedDates, noteCounts } = await getDailyActivitySummary();
   const days = heatmapDays(today);
+  // 기록표 첫 칸(15주 전 일요일)부터 오늘까지의 완독 날짜
+  const finishedCounts = await getFinishedCounts(days[0]!, today);
   const recordedCount = days.filter((day) => day && recordedDates.has(day)).length;
   const isNewAccount = recordedDates.size === 0;
   const cells: HeatmapCell[] = days.map((day) =>
     day
-      ? { day, label: formatHomeDate(day), recorded: recordedDates.has(day), isToday: day === today }
+      ? {
+          day,
+          label: formatHomeDate(day),
+          noteCount: noteCounts.get(day) ?? 0,
+          finishedCount: finishedCounts.get(day) ?? 0,
+          isToday: day === today,
+        }
       : null,
   );
 
@@ -70,6 +78,8 @@ export function HomeHeatmapSkeleton() {
       <LoadingState className="flex flex-col gap-3">
         {/* 15칸×14px + 14간격×4px = 266px, 7칸×14px + 6간격×4px = 122px */}
         <Skeleton className="h-30.5 w-66.5" />
+        {/* 안내 한 줄, 아래 문구 한 줄 */}
+        <Skeleton className="h-4 w-40" />
         <Skeleton className="h-4 w-40" />
       </LoadingState>
     </Card>

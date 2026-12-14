@@ -20,6 +20,29 @@ export async function countFinishedThisYear(year: string): Promise<number> {
   return count ?? 0;
 }
 
+/** from~to(둘 다 포함, "YYYY-MM-DD") 사이에 완독한 책 수를 날짜별로. 기록표의 '완독한 날' 점에 쓴다 (PRD F5)
+ * 올해 완독과 같은 기준: 완독 날짜(finished_at)가 남아 있으면 지금 상태와 상관없이 센다 */
+export async function getFinishedCounts(from: string, to: string): Promise<Map<string, number>> {
+  const supabase = await createClient();
+  // RLS로 내 책만 온다
+  const { data, error } = await supabase
+    .from("user_books")
+    .select("finished_at")
+    .gte("finished_at", from)
+    .lte("finished_at", to);
+
+  if (error) {
+    console.error("완독 날짜 불러오기 실패", error.message, error.code, error.details);
+    throw new Error("완독 날짜를 불러오지 못했어요");
+  }
+  const counts = new Map<string, number>();
+  for (const row of data) {
+    const day = row.finished_at as string;
+    counts.set(day, (counts.get(day) ?? 0) + 1);
+  }
+  return counts;
+}
+
 const WEEKDAYS = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
 
 /** "2026-12-13" → "12월 13일 일요일" */

@@ -12,6 +12,8 @@ export type DailyActivitySummary = {
   today: string;
   /** 기록한 날짜들 "YYYY-MM-DD". 기록표 칸을 칠할 때 쓴다 */
   recordedDates: Set<string>;
+  /** 날짜별 기록 수 "YYYY-MM-DD" → N. 기록표 칸을 눌렀을 때 쓴다 */
+  noteCounts: Map<string, number>;
   /** 연속 기록 일수. 오늘 아직 안 썼으면 어제까지의 연속(PRD Q14) */
   streak: number;
   /** 이번 달(오늘이 속한 달) 기록한 날 수 */
@@ -54,17 +56,19 @@ export const getDailyActivitySummary = cache(async (): Promise<DailyActivitySumm
   // (Supabase는 한 번에 최대 1000줄까지 주므로, 기록한 날이 1000일을 넘으면 그때 나눠 불러오기로 바꾼다)
   const { data, error } = await supabase
     .from("daily_activity")
-    .select("activity_date")
+    .select("activity_date, note_count")
     .order("activity_date", { ascending: false });
 
   if (error) throw new Error(`기록 날짜를 불러오지 못했어요: ${error.message}`);
 
   const today = readingDay();
   const recordedDates = new Set(data.map((row) => row.activity_date as string));
+  const noteCounts = new Map(data.map((row) => [row.activity_date as string, Number(row.note_count)]));
 
   return {
     today,
     recordedDates,
+    noteCounts,
     streak: countStreak(recordedDates, today),
     monthDays: countMonthDays(recordedDates, today),
   };
