@@ -28,6 +28,14 @@
   --color-finish: #378add;
   --color-stop: #ef9f27;
 
+  /* 감정 칩 색 (2단계 F6, 바탕/글자). 다시 읽기는 track/text-sub */
+  --color-chip-empathy-bg: #eeedfe;
+  --color-chip-empathy-text: #3c3489;
+  --color-chip-question-bg: #faeeda;
+  --color-chip-question-text: #633806;
+  --color-chip-apply-bg: #e1f5ee;
+  --color-chip-apply-text: #085041;
+
   /* 로그인 버튼 전용 색 (카카오 디자인 가이드) */
   --color-kakao: #fee500;
   --color-kakao-text: #000000d9;
