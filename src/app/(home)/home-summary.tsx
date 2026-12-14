@@ -1,7 +1,7 @@
 import { LoadingState, Skeleton } from "@/components/screen-states";
 import { StatCard, StatCardsSkeleton } from "@/components/stat-card";
 import { getDailyActivitySummary } from "@/lib/daily-activity";
-import { formatHomeDate } from "@/lib/heatmap";
+import { formatHomeDate } from "@/lib/day-format";
 import { countFinishedThisYear } from "./home-data";
 
 const TITLE = "오늘도 한 줄 남겨볼까요?";

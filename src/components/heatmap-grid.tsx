@@ -16,7 +16,7 @@ export type HeatmapCell = {
 } | null;
 
 /** 칸 색: 하루에 여러 일이면 완독 > 중단 > 기록 순으로 한 색 (UI.md 2·4장 기록표) */
-function cellColor(cell: NonNullable<HeatmapCell>): string {
+export function cellColor(cell: NonNullable<HeatmapCell>): string {
   if (cell.finishedCount > 0) return "bg-finish";
   if (cell.stoppedCount > 0) return "bg-stop";
   if (cell.noteCount > 0) return "bg-progress";
@@ -24,7 +24,7 @@ function cellColor(cell: NonNullable<HeatmapCell>): string {
 }
 
 /** "12월 10일 목요일 · 기록 3개 · 완독 1권 · 중단 1권" (UI.md 4장 기록표) */
-function describe(cell: NonNullable<HeatmapCell>): string {
+export function describe(cell: NonNullable<HeatmapCell>): string {
   const notes = cell.noteCount > 0 ? `기록 ${cell.noteCount}개` : "기록 없음";
   const finished = cell.finishedCount > 0 ? ` · 완독 ${cell.finishedCount}권` : "";
   const stopped = cell.stoppedCount > 0 ? ` · 중단 ${cell.stoppedCount}권` : "";
@@ -95,19 +95,26 @@ export function HeatmapGrid({
         })}
       </div>
 
-      {/* 안내 한 줄: 색·점만으로 뜻을 전하지 않도록 (UI.md 9장). 화면 읽기 기능은 칸 이름으로 알 수 있어 건너뜀 */}
-      <div aria-hidden className="flex items-center gap-3 text-sub text-text-sub">
-        {LEGEND.map(([color, name]) => (
-          <span key={name} className="flex items-center gap-1">
-            <span className={`size-2 rounded-[3px] ${color}`} />
-            {name}
-          </span>
-        ))}
-      </div>
+      <HeatmapLegend />
 
       <p className="text-sub text-text-sub" aria-live="polite">
         {selectedCell ? describe(selectedCell) : summary}
       </p>
     </>
+  );
+}
+
+/** 안내 한 줄: [progress 칸] 기록 · [finish 칸] 완독 · [stop 칸] 중단. 기록표·달력이 함께 쓴다
+ * 색만으로 뜻을 전하지 않도록 (UI.md 9장). 화면 읽기 기능은 칸 이름으로 알 수 있어 건너뜀 */
+export function HeatmapLegend() {
+  return (
+    <div aria-hidden className="flex items-center gap-3 text-sub text-text-sub">
+      {LEGEND.map(([color, name]) => (
+        <span key={name} className="flex items-center gap-1">
+          <span className={`size-2 rounded-[3px] ${color}`} />
+          {name}
+        </span>
+      ))}
+    </div>
   );
 }

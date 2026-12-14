@@ -1,8 +1,9 @@
-// 기록표 칸 데이터: 홈(최근 15주, PRD F5)과 독서 기록표(최근 20주, PRD F7)가 함께 쓴다
+// 기록표 칸 데이터: 홈(최근 15주, PRD F5)과 독서 기록표(최근 20주·월간 달력, PRD F7)가 함께 쓴다
 import "server-only";
 
 import type { HeatmapCell } from "@/components/heatmap-grid";
 import { getDailyActivitySummary } from "@/lib/daily-activity";
+import { formatHomeDate } from "@/lib/day-format";
 import { createClient } from "@/lib/supabase/server";
 
 // "YYYY-MM-DD"에 days일을 더한 날짜. 시간대 영향을 받지 않도록 UTC로만 계산한다
@@ -20,14 +21,6 @@ export function heatmapDays(today: string, weeks: number): (string | null)[] {
     const day = addDays(firstSunday, i);
     return day <= today ? day : null;
   });
-}
-
-const WEEKDAYS = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
-
-/** "2026-12-13" → "12월 13일 일요일" */
-export function formatHomeDate(day: string): string {
-  const date = new Date(`${day}T00:00:00Z`);
-  return `${date.getUTCMonth() + 1}월 ${date.getUTCDate()}일 ${WEEKDAYS[date.getUTCDay()]}`;
 }
 
 export type BookDayCounts = {
@@ -93,4 +86,31 @@ export async function getHeatmapData(weeks: number): Promise<{
     recordedCount: days.filter((day) => day && recordedDates.has(day)).length,
     isNewAccount: recordedDates.size === 0,
   };
+}
+
+export type DayActivity = {
+  noteCount: number;
+  finishedCount: number;
+  stoppedCount: number;
+};
+
+/** 월간 달력용 (PRD F7): 기록·완독·중단이 있었던 모든 날 + 오늘 + 가장 이른 달("YYYY-MM").
+ * 가장 이른 달 = 처음 기록·완독·중단한 달, 아무것도 없으면 이번 달. 화면에서 달을 바꿀 때 다시 불러오지 않도록 한 번에 보낸다 */
+export async function getCalendarData(): Promise<{
+  today: string;
+  firstMonth: string;
+  days: Record<string, DayActivity>;
+}> {
+  const { today, noteCounts } = await getDailyActivitySummary();
+  // 날짜가 비어 있는(null) 책은 gte에서 빠진다
+  const bookDays = await getBookDayCounts("1900-01-01", today);
+
+  const days: Record<string, DayActivity> = {};
+  const entry = (day: string) => (days[day] ??= { noteCount: 0, finishedCount: 0, stoppedCount: 0 });
+  for (const [day, n] of noteCounts) entry(day).noteCount = n;
+  for (const [day, n] of bookDays.finished) entry(day).finishedCount = n;
+  for (const [day, n] of bookDays.stopped) entry(day).stoppedCount = n;
+
+  const earliest = Object.keys(days).sort()[0] ?? today;
+  return { today, firstMonth: earliest.slice(0, 7), days };
 }
