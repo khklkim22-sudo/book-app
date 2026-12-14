@@ -5,6 +5,7 @@ import { LoadingState, Skeleton } from "@/components/screen-states";
 import { buttonVariants } from "@/components/ui/button";
 import { getDailyActivitySummary } from "@/lib/daily-activity";
 import { formatHomeDate } from "./home-data";
+import { HeatmapGrid, type HeatmapCell } from "./home-heatmap-grid";
 
 const WEEKS = 15;
 
@@ -25,36 +26,27 @@ export function heatmapDays(today: string): (string | null)[] {
   });
 }
 
-// 홈 기록표 카드 (PRD F5, UI.md 5장): 최근 15주, 기록한 날 progress / 안 한 날 track. 1차는 눌러도 이동하지 않는다
+// 홈 기록표 카드 (PRD F5, UI.md 4·5장): 최근 15주, 기록한 날 progress / 안 한 날 track.
+// 오늘 칸 테두리, 칸을 누르면 아래 줄에 날짜. 1차는 다른 화면으로 이동하지 않는다
 export async function HomeHeatmap() {
   const { today, recordedDates } = await getDailyActivitySummary();
   const days = heatmapDays(today);
   const recordedCount = days.filter((day) => day && recordedDates.has(day)).length;
   const isNewAccount = recordedDates.size === 0;
+  const cells: HeatmapCell[] = days.map((day) =>
+    day
+      ? { day, label: formatHomeDate(day), recorded: recordedDates.has(day), isToday: day === today }
+      : null,
+  );
 
   return (
     <Card className="flex flex-col gap-3">
       <h2 className="text-subtitle">기록표</h2>
 
-      {/* 위에서 아래로 일~토, 왼쪽에서 오른쪽으로 오래된 주 → 이번 주 */}
-      <div className="grid grid-flow-col grid-rows-7 justify-start gap-1">
-        {days.map((day, i) => {
-          if (!day) return <div key={i} className="size-4" aria-hidden />;
-          const recorded = recordedDates.has(day);
-          const label = `${formatHomeDate(day)} ${recorded ? "기록함" : "기록 없음"}`;
-          return (
-            <div
-              key={day}
-              role="img"
-              aria-label={label}
-              title={label}
-              className={`size-4 rounded-[3px] ${recorded ? "bg-progress" : "bg-track"}`}
-            />
-          );
-        })}
-      </div>
-
-      <p className="text-sub text-text-sub">최근 {WEEKS}주 · 기록한 날 {recordedCount}일</p>
+      <HeatmapGrid
+        cells={cells}
+        summary={`최근 ${WEEKS}주 · 기록한 날 ${recordedCount}일`}
+      />
 
       {/* 기록이 한 번도 없는 새 계정: 경고색 없이 빈칸 + 첫 기록 안내 (PRD F5 완료 기준) */}
       {isNewAccount && (
@@ -76,8 +68,8 @@ export function HomeHeatmapSkeleton() {
     <Card className="flex flex-col gap-3">
       <h2 className="text-subtitle">기록표</h2>
       <LoadingState className="flex flex-col gap-3">
-        {/* 15칸×16px + 14간격×4px = 296px, 7칸×16px + 6간격×4px = 136px */}
-        <Skeleton className="h-34 w-74" />
+        {/* 15칸×14px + 14간격×4px = 266px, 7칸×14px + 6간격×4px = 122px */}
+        <Skeleton className="h-30.5 w-66.5" />
         <Skeleton className="h-4 w-40" />
       </LoadingState>
     </Card>
