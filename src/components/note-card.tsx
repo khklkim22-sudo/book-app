@@ -3,6 +3,7 @@ import Link from "next/link"
 import { Card } from "@/components/card"
 
 import { formatMonthDay } from "@/app/library/book-info"
+import { EMOTIONS, type Emotion } from "@/lib/emotions"
 
 export type NoteCardData = {
   id: string
@@ -11,10 +12,12 @@ export type NoteCardData = {
   page: number | null
   /** 기록 날짜 "2026-12-09" (새벽 4시 기준) */
   recordDate: string
+  /** 감정 칩 (PRD F6). 정해진 순서로 정리된 목록 */
+  emotions: Emotion[]
 }
 
 // UI.md 5장 기록 카드: 밑줄 문장은 accent-bg 박스, 내 생각은 text-memo 글자,
-// 아래 줄 "p.142 · 12월 9일"(sub). 내 생각만 있으면 "메모 · p.61 · 12월 2일". 페이지가 없으면 p. 부분을 뺀다
+// 아래 줄 "[칩] p.142 · 12월 9일"(sub, 칩은 F6 감정 칩 표시). 내 생각만 있으면 "메모 · p.61 · 12월 2일". 페이지가 없으면 p. 부분을 뺀다
 // book을 주면(여러 책이 섞인 목록) 맨 위에 책 제목 한 줄. 누르면 그 책 상세(book.href)
 // href를 주면 책 제목 아래 내용 부분을 눌러 그 주소(기록 수정 화면)로 간다
 function NoteCard({
@@ -53,7 +56,17 @@ function NoteCard({
         {note.thought && (
           <p className="text-body break-words whitespace-pre-line text-text-memo">{note.thought}</p>
         )}
-        <p className="text-sub text-text-sub">{meta}</p>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {EMOTIONS.filter((e) => note.emotions.includes(e.key)).map((e) => (
+            <span
+              key={e.key}
+              className={`inline-flex h-6 shrink-0 items-center rounded-full px-2 text-sub whitespace-nowrap ${e.className}`}
+            >
+              {e.label}
+            </span>
+          ))}
+          <span className="text-sub text-text-sub">{meta}</span>
+        </div>
       </NoteBody>
     </Card>
   )

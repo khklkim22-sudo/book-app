@@ -1,5 +1,6 @@
 import "server-only";
 
+import { normalizeEmotions } from "@/lib/emotions";
 import { createClient } from "@/lib/supabase/server";
 
 import type { BookNote } from "./book-note-list";
@@ -10,7 +11,7 @@ export async function getBookNotes(bookId: string): Promise<BookNote[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("notes")
-    .select("id, quote, thought, page, record_date, created_at")
+    .select("id, quote, thought, page, record_date, created_at, emotions")
     .eq("user_book_id", bookId)
     .order("created_at", { ascending: false });
 
@@ -26,6 +27,7 @@ export async function getBookNotes(bookId: string): Promise<BookNote[]> {
     thought: n.thought,
     page: n.page,
     recordDate: n.record_date,
+    emotions: normalizeEmotions(n.emotions),
     createdAt: n.created_at,
   }));
 }

@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 
 import type { NoteCardData } from "@/components/note-card";
+import { normalizeEmotions } from "@/lib/emotions";
 import { createClient } from "@/lib/supabase/server";
 
 import { getMyBooks } from "./my-books";
@@ -19,7 +20,7 @@ export const getMyNotes = cache(async (): Promise<MyNote[]> => {
   const [{ data, error }, books] = await Promise.all([
     supabase
       .from("notes")
-      .select("id, user_book_id, quote, thought, page, record_date, created_at")
+      .select("id, user_book_id, quote, thought, page, record_date, created_at, emotions")
       .order("record_date", { ascending: false })
       .order("created_at", { ascending: false }),
     getMyBooks(),
@@ -38,6 +39,7 @@ export const getMyNotes = cache(async (): Promise<MyNote[]> => {
     thought: n.thought,
     page: n.page,
     recordDate: n.record_date,
+    emotions: normalizeEmotions(n.emotions),
     createdAt: n.created_at,
     book: { id: n.user_book_id, title: titles.get(n.user_book_id) ?? "" },
   }));
