@@ -1,4 +1,4 @@
-// 홈 기록표(F5)의 숫자를 계산한다: 연속 기록, 이번 달 기록일, 기록한 날짜 목록.
+// 홈 기록표(F5)·독서 기록표(F7)의 숫자를 계산한다: 연속 기록, 최장 기록, 이번 달 기록일, 기록한 날 전체, 기록한 날짜 목록.
 // '기록한 날' = 기록(notes)이 1개 이상 있는 날(새벽 4시 기준, PRD Q13). 데이터는 daily_activity 뷰에서 읽는다.
 import "server-only";
 
@@ -18,6 +18,10 @@ export type DailyActivitySummary = {
   streak: number;
   /** 이번 달(오늘이 속한 달) 기록한 날 수 */
   monthDays: number;
+  /** 최장 기록: 지금까지 가장 길게 이어진 연속 기록일 수 (PRD F7) */
+  longestStreak: number;
+  /** 지금까지 기록한 날 전체 수 (PRD F7) */
+  totalDays: number;
 };
 
 // "YYYY-MM-DD"에서 하루를 뺀 날짜. 시간대 영향을 받지 않도록 UTC로만 계산한다
@@ -36,6 +40,30 @@ export function countStreak(recordedDates: Set<string>, today: string): number {
     day = previousDay(day);
   }
   return streak;
+}
+
+/** 최장 기록: 기록한 날짜들 중 하루도 빠짐없이 이어진 가장 긴 구간의 날 수 (PRD F7) */
+export function countLongestStreak(recordedDates: Set<string>): number {
+  let longest = 0;
+  for (const day of recordedDates) {
+    // 이어진 구간의 첫날(전날에 기록이 없는 날)에서만 앞으로 세어 나간다
+    if (recordedDates.has(previousDay(day))) continue;
+    let length = 0;
+    let d = day;
+    while (recordedDates.has(d)) {
+      length += 1;
+      d = nextDay(d);
+    }
+    if (length > longest) longest = length;
+  }
+  return longest;
+}
+
+// "YYYY-MM-DD"에 하루를 더한 날짜 (UTC로만 계산)
+export function nextDay(day: string): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
 }
 
 /** 오늘이 속한 달("YYYY-MM")에 기록한 날 수 */
@@ -71,5 +99,7 @@ export const getDailyActivitySummary = cache(async (): Promise<DailyActivitySumm
     noteCounts,
     streak: countStreak(recordedDates, today),
     monthDays: countMonthDays(recordedDates, today),
+    longestStreak: countLongestStreak(recordedDates),
+    totalDays: recordedDates.size,
   };
 });

@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## 현재 단계
-- **2단계 F7 독서 기록표·목표 시작(2026-12-14)**: PRD에 명세·체크리스트 작성(/stats 숫자 카드·기록표 20주·월간 달력·목표 카드, 목표는 profiles). 다음: 체크리스트 1번(목표 칼럼 마이그레이션 + 최장 기록·기록한 날 계산)
+- **2단계 F7 독서 기록표·목표 시작(2026-12-14)**: PRD에 명세·체크리스트 작성(/stats 숫자 카드·기록표 20주·월간 달력·목표 카드, 목표는 profiles). 체크리스트 1번(목표 칼럼 + 최장 기록·기록한 날 계산) 완료. 다음: 2번(/stats 화면 틀 + 숫자 카드 3개 + 홈에서 이동)
 - **2단계 F6 감정 칩 완료(2026-12-14)**: 칩 4개(공감·의문·적용해볼 것·다시 읽기) 고르기·저장, 기록 카드 표시, 서재 '기록' 쪽 칩 걸러보기. PRD F6 체크리스트·완료 기준 모두 완료. 배포 후 휴대폰 확인은 아직
 - **PWA 설정 완료(2026-12-14)**: 홈 화면 추가·아이콘·전체 화면. 배포 후 휴대폰에서 확인
 - **1차 완료(2026-12-14)**: F1~F5 체크리스트·완료 기준 모두 완료, 1차 마무리 점검 완료, 배포 주소에 반영
@@ -33,6 +33,7 @@
 - UI.md 질문 Q6, Q8~Q9
 
 ## 완료
+- 2026-12-14 F7 독서 기록표·목표 1번: 마이그레이션 20261214020000_add_profile_goals.sql(profiles.monthly_record_goal 1~31, yearly_finish_goal 1~365, 비우면 목표 없음) SQL Editor 실행, 둘 다 NULL 확인. daily-activity.ts에 longestStreak(countLongestStreak, nextDay)·totalDays 추가, 빈 목록·월말·연말 경계 계산 확인. build·lint 확인
 - 2026-12-14 F6 감정 칩 4번: 서재 '기록' 쪽 검색창 아래 칩 4개(링크, 한 번에 하나, 다시 누르면 해제, 주소 &chip=). view.ts readNoteChip·notesHref, my-notes.ts filterNotesByChip, all-notes.tsx NoteChipFilter·결과 개수 줄("'공감' 기록 N개", "'공감' · '용기' 검색 결과 N개")·빈 결과("이 칩이 붙은 기록이 없어요" + [칩 해제]), 검색창이 칩을 함께 보내고 '검색 지우기'는 칩 유지. emotion-chip-picker.tsx에서 chipToggleClass 분리. 로컬 확인. PRD F6 완료 기준 4·5번 완료. build·lint 확인
 - 2026-12-14 F6 감정 칩 3번: 기록 카드 아래 줄 "p.○ · ○월 ○일" 앞에 칩(높이 24px, 칩별 색 바탕, 테두리 없음, 넘치면 다음 줄). note-card.tsx(NoteCardData.emotions), book-notes.ts·my-notes.ts가 emotions 함께 불러옴. 로컬 확인: 책 상세·서재 '기록'·검색 결과에 칩, 칩 없는 기록은 예전 그대로, 수정 후 바뀐 칩·날짜 유지. PRD F6 완료 기준 1~3번 완료. build·lint 확인
 - 2026-12-14 F6 감정 칩 2번: 기록 추가·수정의 '내 생각' 아래 "감정" + 칩 4개(켜고 끄기, 여러 개, 상태 칩과 같은 모양). src/components/emotion-chip-picker.tsx(EmotionChipPicker, ChipToggle은 4번 걸러보기에서 재사용 예정). createNote·updateNote가 emotions 저장(서버에서 normalizeEmotions로 허용 값·순서 정리), 수정 화면은 기존 칩을 켠 채로 열림. 로컬 확인: 칩 2개 저장 후 수정 화면에 켜져 있음, 끄고 저장 유지, 칩 없이 저장. build·lint 확인
