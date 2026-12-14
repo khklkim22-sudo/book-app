@@ -56,7 +56,14 @@ Tailwind 테마에 아래 '이름'으로 등록하고, 화면 코드에는 색 �
 
 - 1차 '기록한 날' 칸은 progress(#1D9E75), 기록 없는 칸은 track(#ECEAE3). 새 색 이름은 만들지 않는다
 
-2단계 이후에만 쓰는 색: 감정 칩 공감 #EEEDFE/#3C3489 · 의문 #FAEEDA/#633806 · 적용해볼 것 #E1F5EE/#085041. 1차에서는 테마에 등록하지 않는다.
+감정 칩 색 (2단계 F6. 바탕 / 글자)
+
+| 이름 | 칩 | 색 |
+| --- | --- | --- |
+| chip-empathy-bg / chip-empathy-text | 공감 | #EEEDFE / #3C3489 |
+| chip-question-bg / chip-question-text | 의문 | #FAEEDA / #633806 |
+| chip-apply-bg / chip-apply-text | 적용해볼 것 | #E1F5EE / #085041 (accent-bg / accent-text와 같은 값) |
+| (새 이름 없음) | 다시 읽기 | track / text-sub |
 
 ## 3. 글꼴과 크기
 
@@ -106,6 +113,9 @@ Tailwind 테마에 아래 '이름'으로 등록하고, 화면 코드에는 색 �
 - 별점: 별 5개 가로, 고른 별까지 primary 채움, 나머지는 track 채움. 별 하나 누르는 영역 44px, 1점 단위. 목록에서는 "★ 4"(sub, text-sub). src/components/star-rating.tsx
 - 칩
   - 상태 칩(서재): "읽는 중 3". 선택됨 = primary 배경 + 흰 글자, 선택 안 됨 = 흰 배경 + border 테두리
+  - 감정 칩 고르기(기록 추가·수정, 2단계 F6): '내 생각' 아래 이름 "감정"(sub, text-sub) + 칩 4개 가로(넘치면 다음 줄). 상태 칩과 같은 모양(선택됨 primary 바탕 + 흰 글자, 선택 안 됨 surface + border 테두리), 높이 44px, 여러 개 선택
+  - 감정 칩 표시(기록 카드 아래 줄, 2단계 F6): 칩별 색 바탕 + 글자(sub), 테두리 없음, 높이 24px·좌우 여백 8px·모서리 끝까지 둥글게, 누를 수 없음. 칩들 뒤에 "p.142 · 12월 9일". 줄이 넘치면 다음 줄
+  - 감정 칩 걸러보기(서재 '기록' 쪽, 2단계 F6): 검색창 아래 칩 4개 가로. 상태 칩과 같은 모양, 한 번에 하나만 선택, 다시 누르면 해제. 기록이 하나도 없으면 보이지 않음
   - 정렬 선택: "페이지순 · 최신순" 텍스트 버튼(sub), 선택된 쪽을 text 색 굵게, 나머지 text-sub. 누르는 영역 높이 44px. 책 상세 "내 기록 N" 오른쪽, 기록이 2개 이상일 때만. 처음엔 최신순. 페이지순에서 페이지 없는 기록은 맨 아래에 최신순. src/app/books/[id]/book-note-list.tsx
 - 세그먼트(입력 방식 전환): 사진으로 / 직접 입력. 1차에서 '음성 메모'는 넣지 않는다. track 바탕 상자(안쪽 여백 4px, 모서리 12px) 안에 칸을 나란히, 칸 높이 44px. 고른 칸 = 흰 배경 + border 테두리 + text 굵게, 나머지 = text-sub. 그림자 없음. 기록 추가는 처음에 '직접 입력'. src/components/segmented-control.tsx
   - 서재 '책 / 기록' 전환: 같은 세그먼트를 제목 줄 아래에. 처음엔 '책'. '기록'을 고르면 주소가 /library?view=notes (책 상세에 갔다 '‹ 서재'로 돌아와도 '기록' 쪽). src/app/library/library-view-switch.tsx

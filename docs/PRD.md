@@ -20,6 +20,7 @@
   - F5 홈 기록표: 연속 기록, 이번 달 기록일, 올해 완독 수, 최근 15주 기록표(기록 여부 기준)
 - 제외 (나중에, 기획안 기준)
   - 2단계: AI 대화(/chat), 의미 검색, 바코드 등록, 감정 칩·태그, 독서 기록표 화면(/stats, 월간 달력), 목표 설정
+    - 2단계 진행 중: F6 감정 칩(2026-12-14 시작). 나머지는 아직 제외
   - 3단계: 점수제 기록표(색 4단계), 스트릭 보호권, 배지, 월간 회고 카드·AI 리포트, 리마인드 알림, 기록 내보내기, 문장 카드 공유, 부분 유료 구독
   - 화면 구성안에 있지만 1차에서 만들지 않는 것: 기록 추가의 '음성 메모', 감정 칩, 홈 숫자 카드의 목표 값과 독서 기록표로 이동, 내 정보의 AI 사용량·목표·알림·데이터 내보내기, 하단 탭의 'AI 대화'
 
@@ -154,6 +155,26 @@
   - [x] 책을 중단으로 바꾸면 기록표의 그 날 칸이 주황색이다(그 날 완독이 없을 때)
   - [x] 칸을 누르면 아래 줄에 그 날 날짜·기록 수·완독 권수·중단 권수가 보인다
 
+### F6. 감정 칩 (2단계)
+
+- 내용
+  - 기록에 감정 칩을 붙인다. 칩은 4개 고정: 공감 / 의문 / 적용해볼 것 / 다시 읽기. 한 기록에 여러 개 또는 0개
+  - 사용자가 직접 만드는 태그는 넣지 않는다(칩이 태그 역할)
+  - 붙이기: 기록 추가(/notes/new)·수정(/notes/[id]/edit)에서 '내 생각' 아래 칩 줄. 누를 때마다 켜고 끔. 고르지 않아도 저장된다
+  - 보여주기: 기록 카드 아래 줄 "p.142 · 12월 9일" 앞에 붙인 칩(칩별 색). 책 상세 '내 기록', 서재 '기록' 쪽 모두
+  - 걸러보기: 서재 '기록' 쪽 검색창 아래에 칩 4개. 하나를 누르면 그 칩이 붙은 기록만, 다시 누르면 해제(한 번에 하나만). 주소에 남김(/library?view=notes&chip=apply). 키워드 검색과 함께 쓸 수 있다
+- 규칙
+  - 칩 순서는 늘 공감 → 의문 → 적용해볼 것 → 다시 읽기
+  - 칩 색은 UI.md의 감정 칩 색. '다시 읽기'는 회색(track 바탕 + text-sub 글자)
+  - 칩은 기록 날짜·기록표에 영향을 주지 않는다. 칩만 바꾸는 수정도 기록 날짜는 그대로
+  - 걸러본 결과가 없으면 "이 칩이 붙은 기록이 없어요" + 칩 해제 버튼
+- 완료 기준
+  - [ ] 기록 추가에서 칩 2개를 고르고 저장하면 책 상세의 그 기록 카드에 칩 2개가 보이고, 새로고침해도 유지된다
+  - [ ] 칩 없이 저장해도 오류 없이 저장되고 카드에 칩이 보이지 않는다
+  - [ ] 기록 수정에서 칩을 끄고 켜서 저장하면 카드에 바뀐 칩이 보이고, 기록 날짜는 그대로다
+  - [ ] 서재 '기록' 쪽에서 칩을 누르면 그 칩이 붙은 기록만 보이고, 다시 누르면 모든 기록이 보인다
+  - [ ] 칩과 키워드 검색을 함께 쓰면 둘 다 맞는 기록만 보인다
+
 ## 5. 데이터
 
 Supabase(PostgreSQL) 기준. 사용자 계정은 Supabase Auth의 auth.users가 관리한다.
@@ -162,13 +183,14 @@ Supabase(PostgreSQL) 기준. 사용자 계정은 Supabase Auth의 auth.users가 
 | --- | --- | --- |
 | profiles | user_id(PK, auth.users.id), nickname, email, created_at | F1 |
 | user_books | id, user_id, isbn, title, authors, publisher, thumbnail_url, total_pages, status(want/reading/done/stopped), current_page, started_at, finished_at, stopped_at, rating, one_line_review, created_at, updated_at | F2, F5 |
-| notes | id, user_id, user_book_id, quote(밑줄 문장), thought(내 생각), page, source(manual/photo), record_date(새벽 4시 기준 날짜), created_at, updated_at | F3, F4, F5 |
+| notes | id, user_id, user_book_id, quote(밑줄 문장), thought(내 생각), page, source(manual/photo), record_date(새벽 4시 기준 날짜), emotions(감정 칩 목록, 기본 빈 목록), created_at, updated_at | F3, F4, F5, F6 |
 | daily_activity | user_id, activity_date, note_count | F5 (테이블이 아니라 뷰: 열 때마다 notes를 기록 날짜별로 세고, notes의 RLS를 그대로 따름(security_invoker). Q13) |
 
 규칙
 - 모든 테이블에 user_id가 있고, RLS(행 수준 보안)를 켠다: 읽기·추가·수정·삭제 모두 `auth.uid() = user_id`인 행만 허용. "내 데이터는 나만 본다"
 - user_id는 auth.users를 참조하고 ON DELETE CASCADE로 계정 삭제 시 모든 데이터가 함께 지워진다
 - notes: quote와 thought 중 하나는 비어 있지 않아야 한다(DB 제약 조건)
+- notes.emotions: 글자 목록(text[]). 값은 empathy(공감)·question(의문)·apply(적용해볼 것)·reread(다시 읽기)만 허용(DB 제약 조건). 같은 값 중복 없음
 - notes.user_book_id는 같은 사용자의 user_books만 가리키고, 책을 지우면 그 책의 기록도 지워진다(ON DELETE CASCADE)
 - user_books: 같은 사용자 안에서 isbn은 하나만(중복 등록 막기). total_pages는 비워 둘 수 있다
 - 사진 원본을 담는 테이블·저장소는 만들지 않는다
@@ -237,6 +259,12 @@ F5 홈 기록표
 - [x] 모든 화면의 로딩·빈 화면·오류 상태 점검
 - [x] 계정 2개로 서로의 데이터가 안 보이는지 확인, 계정 삭제 후 데이터가 남지 않는지 확인
 - [x] npm run build 확인 후 배포, 휴대폰에서 확인
+
+F6 감정 칩 (2단계)
+- [ ] notes에 emotions 칼럼 추가(마이그레이션) + 감정 칩 색 테마 등록
+- [ ] 기록 추가·수정에서 칩 고르기·저장
+- [ ] 기록 카드에 칩 표시(책 상세·서재 '기록')
+- [ ] 서재 '기록' 쪽 칩 걸러보기(검색과 함께)
 
 ## 8. 질문
 
