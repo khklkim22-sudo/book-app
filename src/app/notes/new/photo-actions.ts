@@ -1,11 +1,10 @@
 "use server";
 
 import { extractSentences } from "@/lib/extract-sentences";
+import { PHOTO_EXTRACT_DAILY_LIMIT as DAILY_LIMIT } from "@/lib/photo-extract-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-// 사진 문장 추출 하루 사용 한도: 한 사람당 하루 20회, 새벽 4시 기준 (PRD Q10, TECH_STACK Q4)
-const DAILY_LIMIT = 20;
 // 브라우저에서 줄여서 보내므로 보통 1MB보다 작다. 그보다 훨씬 크면 이상한 요청으로 보고 거절
 const MAX_BYTES = 950 * 1024;
 
