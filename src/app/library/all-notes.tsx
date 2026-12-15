@@ -13,7 +13,7 @@ import { EMOTIONS, type Emotion } from "@/lib/emotions";
 import { getMyBooks } from "./my-books";
 import { filterNotes, filterNotesByChip, getMyNotes } from "./my-notes";
 import { SearchInput } from "./search/search-box";
-import { SimilarNotes } from "./similar-notes";
+import { SimilarNotes, SimilarNotesSkeleton } from "./similar-notes";
 import { notesHref } from "./view";
 
 // 제목 옆 "기록 N개" (서재 '기록' 쪽)
@@ -25,6 +25,7 @@ export async function NoteCount() {
 // 서재 '기록' 쪽: 기록 검색창 + 모든 책의 기록 카드를 날짜순으로 (PRD F4 날짜순 목록·키워드 검색, UI.md 6장)
 // 검색어(query)가 있으면 밑줄 문장·내 생각에 그 글자가 들어간 기록만 보인다.
 // 감정 칩(chip, PRD F6)을 고르면 그 칩이 붙은 기록만. 검색어와 함께 쓰면 둘 다 맞는 기록만.
+// 검색어가 있으면 그 아래에 "뜻이 비슷한 기록"(PRD F10, similar-notes.tsx)이 이어진다.
 // 카드 위 책 제목을 누르면 책 상세로. 거기서 "‹ 서재"를 누르면 다시 '기록' 쪽으로 돌아온다(?from=notes)
 export async function AllNotes({ query, chip }: { query: string; chip: Emotion | null }) {
   const [notes, books] = await Promise.all([getMyNotes(), getMyBooks()]);
@@ -98,7 +99,12 @@ export async function AllNotes({ query, chip }: { query: string; chip: Emotion |
       )}
 
       {shown.length === 0 ? (
-        chip ? (
+        query ? (
+          // 검색어가 있으면 아래 "뜻이 비슷한 기록"이 이어지므로 짧게 한 줄만 (UI.md 기록 검색창, PRD F10)
+          <p className="-mt-2 text-body text-text-sub">
+            {chip ? "이 칩과 단어에 맞는 기록은 없어요" : "이 단어가 들어간 기록은 없어요"}
+          </p>
+        ) : chip ? (
           <EmptyState
             icon={SearchXIcon}
             title="결과 없음"
@@ -111,13 +117,7 @@ export async function AllNotes({ query, chip }: { query: string; chip: Emotion |
               </Link>
             }
           />
-        ) : (
-          <EmptyState
-            icon={SearchXIcon}
-            title="결과 없음"
-            description="이 단어가 들어간 기록이 없어요. 다른 단어로 찾아보세요."
-          />
-        )
+        ) : null
       ) : (
         <ul aria-label={query || chip ? "검색 결과" : "모든 기록"} className="flex flex-col gap-4">
           {shown.map((note) => (
@@ -132,10 +132,10 @@ export async function AllNotes({ query, chip }: { query: string; chip: Emotion |
         </ul>
       )}
 
-      {/* 뜻이 비슷한 기록(PRD F10): 검색어가 있을 때만. 글자 검색 결과를 기다리게 하지 않는다 */}
+      {/* 뜻이 비슷한 기록(PRD F10): 검색어가 있을 때만. 글자 일치 결과는 먼저 보이고, 찾는 동안 회색 자리표시 */}
       {query && (
-        <Suspense fallback={null}>
-          <SimilarNotes />
+        <Suspense key={`${query}|${chip ?? ""}`} fallback={<SimilarNotesSkeleton />}>
+          <SimilarNotes query={query} chip={chip} excludeIds={shown.map((n) => n.id)} />
         </Suspense>
       )}
     </>
