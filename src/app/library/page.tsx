@@ -8,7 +8,7 @@ import { LoadingState, Skeleton } from "@/components/screen-states";
 import { AllNotes, AllNotesSkeleton, NoteCount } from "./all-notes";
 import { LibraryContent, LibraryContentSkeleton, TotalCount } from "./library-content";
 import { LibraryViewSwitch } from "./library-view-switch";
-import { SearchInput } from "./search/search-box";
+import { BookSearchRow, SearchInput } from "./search/search-box";
 import { readNoteChip, readNoteQuery, readView } from "./view";
 
 export const metadata: Metadata = { title: "내 서재 · 독서 기록" };
@@ -49,10 +49,14 @@ async function Library({ searchParams }: { searchParams: PageProps<"/library">["
         </Suspense>
       ) : (
         <>
-          {/* 검색어를 입력하고 Enter → /library/search?q=검색어 */}
-          <Form action="/library/search" role="search" className="-mt-2">
-            <SearchInput />
-          </Form>
+          {/* 검색어를 입력하고 Enter → /library/search?q=검색어. 오른쪽 버튼 → 바코드 스캔 */}
+          <div className="-mt-2">
+            <BookSearchRow>
+              <Form action="/library/search" role="search" className="flex-1">
+                <SearchInput />
+              </Form>
+            </BookSearchRow>
+          </div>
 
           <Suspense fallback={<LibraryContentSkeleton />}>
             <LibraryContent />

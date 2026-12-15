@@ -1,9 +1,11 @@
 "use client";
 
-import { use } from "react";
+import { use, type ReactNode } from "react";
 import Form from "next/form";
-import { SearchIcon } from "lucide-react";
+import Link from "next/link";
+import { ScanBarcodeIcon, SearchIcon } from "lucide-react";
 
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { readQuery, type SearchParams } from "./query";
@@ -13,9 +15,35 @@ import { readQuery, type SearchParams } from "./query";
 export function SearchBox({ searchParams }: { searchParams?: Promise<SearchParams> }) {
   const q = searchParams ? readQuery(use(searchParams)) : "";
   return (
-    <Form action="/library/search" role="search">
-      <SearchInput key={q} defaultValue={q} autoFocus={!q} />
-    </Form>
+    <BookSearchRow>
+      <Form action="/library/search" role="search" className="flex-1">
+        <SearchInput key={q} defaultValue={q} autoFocus={!q} />
+      </Form>
+    </BookSearchRow>
+  );
+}
+
+// 책 검색창 줄: 검색창 + 오른쪽 바코드 스캔 버튼(44×44) (PRD F8, UI.md 5장)
+// 서재와 책 검색 화면에서 함께 쓴다
+export function BookSearchRow({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex gap-2">
+      {children}
+      <ScanButton />
+    </div>
+  );
+}
+
+// 바코드 스캔 화면으로. 아이콘만 있는 버튼이라 aria-label 필수
+function ScanButton() {
+  return (
+    <Link
+      href="/library/scan"
+      aria-label="바코드로 책 찾기"
+      className={buttonVariants({ variant: "secondary", size: "icon" })}
+    >
+      <ScanBarcodeIcon aria-hidden />
+    </Link>
   );
 }
 

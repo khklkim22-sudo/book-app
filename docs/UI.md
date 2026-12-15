@@ -106,6 +106,7 @@ Tailwind 테마에 아래 '이름'으로 등록하고, 화면 코드에는 색 �
   - 누르면 반응(눌림 색 변화), 처리 중에는 로딩 표시와 함께 다시 누를 수 없게
 - 입력창: 위에 이름, 아래에 오류 문구. 흰 배경, border 테두리, 높이 최소 44px
   - 검색창: 돋보기 아이콘 + "제목, 저자로 책 추가"
+    - 2단계 F8부터 서재·책 검색 화면의 책 검색창 오른쪽(간격 8px)에 바코드 스캔 버튼: 보조 버튼 모양 44×44, 바코드 아이콘(lucide scan-barcode 20px), aria-label "바코드로 책 찾기", 누르면 /library/scan. 버튼 크기 icon(src/components/ui/button.tsx), 줄은 src/app/library/search/search-box.tsx의 BookSearchRow
   - 기록 검색창(서재 '기록' 쪽): 같은 모양 + "밑줄, 내 생각에서 찾기". Enter로 검색(주소 /library?view=notes&q=검색어). 검색하면 아래에 "'검색어' 검색 결과 N개"(sub, text-sub) + 오른쪽 "검색 지우기"(sub, text-sub 텍스트 버튼, 44px). 결과가 없으면 "결과 없음" + "이 단어가 들어간 기록이 없어요. 다른 단어로 찾아보세요." 기록이 하나도 없으면 검색창을 보이지 않음
   - 페이지 입력: 폭 96px
   - 여러 줄 입력창: 한 줄 입력창과 같은 모양, 높이 최소 96px, 글이 길어지면 함께 늘어남. 기록 추가의 밑줄 문장·내 생각. src/components/text-area-field.tsx

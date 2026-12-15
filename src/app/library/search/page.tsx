@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { BottomTab } from "@/components/bottom-tab";
 import { BackTopBar } from "@/components/top-bar";
 
-import { SearchBox, SearchInput } from "./search-box";
+import { BookSearchRow, SearchBox, SearchInput } from "./search-box";
 import { SearchResultsArea, SearchResultsSkeleton } from "./search-results";
 
 export const metadata: Metadata = { title: "책 검색 · 독서 기록" };
@@ -15,7 +15,15 @@ export default function LibrarySearchPage({ searchParams }: PageProps<"/library/
     <main className="flex flex-col gap-4 px-5 pt-12 pb-21">
       <BackTopBar backHref="/library" backLabel="서재" title="책 검색" />
 
-      <Suspense fallback={<SearchInput />}>
+      <Suspense
+        fallback={
+          <BookSearchRow>
+            <div className="flex-1">
+              <SearchInput />
+            </div>
+          </BookSearchRow>
+        }
+      >
         <SearchBox searchParams={searchParams} />
       </Suspense>
 

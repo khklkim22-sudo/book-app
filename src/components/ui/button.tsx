@@ -5,7 +5,7 @@ import { Loader2Icon } from "lucide-react"
 
 // UI.md 5장 버튼
 // variant: primary(주 버튼) · secondary(보조) · text(텍스트) · danger(위험, 글자만) · danger-solid(확인창 확인)
-// size: default(48px) · lg(52px, 하단 고정 버튼) · text(텍스트 버튼, 누르는 영역 44px)
+// size: default(48px) · lg(52px, 하단 고정 버튼) · text(텍스트 버튼, 누르는 영역 44px) · icon(아이콘만 44×44, 바코드 스캔·보내기만, aria-label 필수)
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent text-body font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
@@ -21,6 +21,7 @@ const buttonVariants = cva(
         default: "h-12 px-4",
         lg: "h-13 px-4",
         text: "h-11 px-2",
+        icon: "size-11 p-0 [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {
