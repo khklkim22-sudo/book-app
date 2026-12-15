@@ -7,7 +7,7 @@ import { cn } from "cn";
 
 import { BookCover } from "@/components/book-cover";
 import { Card } from "@/components/card";
-import { chipToggleClass } from "@/components/emotion-chip-picker";
+import { chipToggleClass } from "@/components/chip-toggle-class";
 import { EmptyState, ErrorState, LoadingState, Skeleton } from "@/components/screen-states";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { formatMonthDay } from "@/app/library/book-info";

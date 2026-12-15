@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## 현재 단계
-- **2단계 F10 의미 검색 진행 중(2026-12-15)**: PRD F10 명세(서재 '기록' 검색 결과 아래 "뜻이 비슷한 기록", notes.embedding + pgvector, 검색할 때 빈 벡터 채우기, 횟수 제한 없음, F9는 그대로). OPENAI_API_KEY .env에 넣음. 1번 마이그레이션 완료(SQL Editor 실행·확인)
+- **2단계 F10 의미 검색 진행 중(2026-12-15)**: PRD F10 명세(서재 '기록' 검색 결과 아래 "뜻이 비슷한 기록", notes.embedding + pgvector, 검색할 때 빈 벡터 채우기, 횟수 제한 없음, F9는 그대로). OPENAI_API_KEY .env에 넣음. 1번 마이그레이션 완료(SQL Editor 실행·확인). 2번 벡터 만들기 코드 완료, **확인 미결**(OpenAI 결제 전이라 429 크레딧 없음)
 - **2단계 F9 AI 대화 진행 중(2026-12-15)**: PRD에 F9 명세 작성(근거는 기록 통째로 Claude Haiku에, 대화 저장 안 함, 하루 5회, 하단 탭 5개). ai_chat_usage 테이블 + use_ai_chat 함수 완료(Supabase 실행·확인: 테이블 있음, 서버만 함수 호출 가능). 하단 탭 5개 + /chat 화면 틀(제목·남은 횟수 배지·밑줄·메모 수·안내, 로딩·빈 화면·오류) 완료(화면 확인), 한도 상수 src/lib/ai-chat-limit.ts. 질문 보내기·답·근거 카드·이어 묻기·한도 안내 완료(화면 확인). 추천 질문 칩 완료(화면 확인). F9 체크리스트 모두 완료
 - **2단계 F8 바코드 등록 완료(2026-12-15)**: 책 검색 ISBN 검색, 스캔 화면(/library/scan, barcode-detector), 서재·책 검색 화면 스캔 버튼. PRD F8 체크리스트·완료 기준 모두 완료, 배포 주소에서 휴대폰 확인 완료
 - **2단계 F7 독서 기록표·목표 완료(2026-12-14)**: /stats(숫자 카드 3개: 연속·최장·기록한 날, 기록표 20주·월간 달력 전환, 목표 카드 + 목표 정하기 바텀 시트), 홈 숫자 카드·기록표에서 이동, 홈 숫자 카드에 목표 표시. PRD F7 체크리스트·완료 기준 모두 완료(화면 확인). 배포 주소에서 휴대폰 확인 완료(2026-12-15)
@@ -16,7 +16,8 @@
 
 ## 다음 단계
 - F9 다음 항목: 완료 기준 7번(기록 없는 빈 화면, 실패 시 [다시 시도]) 확인 → 배포 주소 휴대폰 확인
-- F10 다음 항목: 벡터 만들기(서버, OpenAI text-embedding-3-small): 기록 저장·수정 뒤 + 검색할 때 빈 벡터 채우기 (F9 남은 확인 2개는 나중에). 배포 전에 Vercel 환경변수에 OPENAI_API_KEY 넣기
+- F10 다음 항목: 3번 서재 '기록' 검색 결과 아래 "뜻이 비슷한 기록"(F9 남은 확인 2개는 나중에). 배포 전에 Vercel 환경변수에 OPENAI_API_KEY 넣기
+- **미결: F10 2번 확인** — OpenAI 결제(크레딧 충전, 자동 충전 끔) 후: 서재 '기록'에서 검색 → SQL Editor에서 벡터_빈_기록 0 확인, 새 기록 저장·내 생각 수정 뒤에도 0 그대로인지 확인. 그 뒤 PRD 체크리스트 2번 완료 표시
 - 알아둘 점: 서재 '기록' 쪽의 고른 칩·검색어는 뒤로가기에는 남지만, 책 상세 '‹ 서재'나 기록 수정 저장·취소로 돌아오면 풀린다(돌아갈 주소가 /library?view=notes 고정). 불편하면 따로 고치기
 - 남은 정리(1차 기능과 무관)
   - 새벽 4시 시험 기록이 아직 남아 있음(2026-12-14 기준, 12월 10일 칸 "기록 1개"): notes에서 thought = '[시험] 새벽 4시 확인용 기록' 1개. 지울 때는 먼저 select로 1줄 확인, 삭제 전 사용자 확인
@@ -27,14 +28,17 @@
   - [x] Supabase 프로젝트 만들기 (2026-12-12, 기존 프로젝트는 CSV로 백업 후 정리)
   - [x] Supabase 비밀 키(sb_secret_)를 .env·Vercel 환경변수에 넣기 (2026-12-12)
   - [x] Vercel 가입 (2026-12-12)
-  - [ ] Anthropic·OpenAI 콘솔 월 사용 한도 설정
+  - [ ] Anthropic·OpenAI 콘솔 월 사용 한도 설정 — Anthropic 완료, OpenAI는 결제(크레딧 충전) 미결
   - [ ] claude.ai 채팅 프로젝트: 설명에서 '(1주일)' 삭제, 지침 입력, 지식 베이스에 PRD·UI·TECH_STACK·DECISIONS·CLAUDE.md 올리기
 
 ## 결정이 남은 질문
+- OpenAI 결제: 아직 못 함(2026-12-15). 결제 전에는 의미 검색 벡터가 만들어지지 않음(기록 저장·글자 검색은 정상)
 - PRD.md 8장 남은 질문 Q1, Q18
 - UI.md 질문 Q6, Q8~Q9
 
 ## 완료
+- 2026-12-15 F10 의미 검색 2번 코드(확인 미결): src/lib/note-embeddings.ts(server-only, fetch로 OpenAI text-embedding-3-small, 15초 제한. 글 = 밑줄 문장 + 내 생각. 저장은 id + updated_at이 같을 때만(만드는 사이 고쳐진 기록은 건너뜀). fillMissingEmbeddings: 벡터 빈 내 기록 최근 순 100개씩). actions.ts createNote·updateNote: 저장 뒤 after()로 벡터 만들기(실패해도 저장 성공, 수정은 벡터가 비워졌을 때만). src/app/library/similar-notes.tsx: 검색어가 있으면 빈 벡터 채우기(지금은 화면 표시 없음, 실패는 로그만). 실제 호출은 OpenAI 크레딧 없음(429)으로 실패하는 것 확인 → 저장·검색 화면은 정상. build·lint·tsc 확인
+- 2026-12-15 오류 고침: 서재 '기록' 쪽에서 "Attempted to call chipToggleClass() from the server"(F6부터 있던 문제: "use client" 파일의 함수를 서버 화면에서 부름). chipToggleClass를 src/components/chip-toggle-class.ts로 옮기고 서재 '기록'·기록 추가·AI 대화에서 거기서 불러옴. 모양은 그대로
 - 2026-12-15 F10 의미 검색 1번: 마이그레이션 20261215010000_add_note_embedding.sql(pgvector extensions 스키마, notes.embedding vector(1536) 비움 가능, quote·thought가 바뀌고 벡터를 같이 넣지 않으면 비우는 트리거 clear_note_embedding, 찾기 함수 match_notes(검색어 벡터, 개수 최대 50, 최소 비슷함, 뺄 id 목록, 감정 칩) security invoker·authenticated만) SQL Editor 실행(첫 시도는 칸이 안 생겨 다시 실행), 전체 기록 수 = 벡터 빈 기록 수 확인
 - 2026-12-15 F9 추천 질문 칩 화면 확인: 칩 3개 보임, 누르면 바로 보내져 답이 나오고 칩이 사라짐·횟수 1 줄어듦. PRD F9 체크리스트 '추천 질문 칩' 완료 표시(F9 체크리스트 모두 완료)
 - 2026-12-15 F9 추천 질문 칩 코드(확인 전): /chat 대화 시작 전 안내 아래 칩 3개("이번 달 내 키워드는?" / "두 책의 공통점 찾기" / "요즘 자주 떠올린 생각은?"), 누르면 바로 보냄(직접 보낸 것과 같이 횟수 1회), 오늘 횟수를 다 썼으면 숨김. chat-room.tsx SUGGESTED_QUESTIONS, 모양은 chipToggleClass(false). UI.md 기록. 데이터베이스 변경 없음. build·lint·tsc 확인

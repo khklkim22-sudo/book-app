@@ -1,9 +1,10 @@
 import Form from "next/form";
 import Link from "next/link";
+import { Suspense } from "react";
 import { NotebookPenIcon, SearchXIcon } from "lucide-react";
 
 import { Card } from "@/components/card";
-import { chipToggleClass } from "@/components/emotion-chip-picker";
+import { chipToggleClass } from "@/components/chip-toggle-class";
 import { NoteCard } from "@/components/note-card";
 import { EmptyState, LoadingState, Skeleton } from "@/components/screen-states";
 import { buttonVariants } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { EMOTIONS, type Emotion } from "@/lib/emotions";
 import { getMyBooks } from "./my-books";
 import { filterNotes, filterNotesByChip, getMyNotes } from "./my-notes";
 import { SearchInput } from "./search/search-box";
+import { SimilarNotes } from "./similar-notes";
 import { notesHref } from "./view";
 
 // 제목 옆 "기록 N개" (서재 '기록' 쪽)
@@ -128,6 +130,13 @@ export async function AllNotes({ query, chip }: { query: string; chip: Emotion |
             </li>
           ))}
         </ul>
+      )}
+
+      {/* 뜻이 비슷한 기록(PRD F10): 검색어가 있을 때만. 글자 검색 결과를 기다리게 하지 않는다 */}
+      {query && (
+        <Suspense fallback={null}>
+          <SimilarNotes />
+        </Suspense>
       )}
     </>
   );
