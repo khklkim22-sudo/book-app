@@ -8,24 +8,27 @@ import { buttonVariants } from "@/components/ui/button";
 
 import { progressPercent } from "@/app/library/book-info";
 
-import { getReadingBook } from "./home-data";
+import { getFirstSteps, getReadingBook } from "./home-data";
 
 // 홈 '읽는 중' (PRD F5·Q16, UI.md 5장 책 카드(가로형)):
 // 가장 최근에 바뀐 읽는 중 책 1권. 누르면 책 상세. 2권 이상이면 "읽는 중 N권 모두 보기"(서재로)
 export async function HomeReading() {
-  const { book, readingCount } = await getReadingBook();
+  const [{ book, readingCount }, firstSteps] = await Promise.all([getReadingBook(), getFirstSteps()]);
 
   if (!book) {
     // 한 화면에 주 버튼 1개 규칙: 새 계정은 기록표 카드에 [기록 추가]가 있으므로 여기는 보조 버튼 (DECISIONS 2026-12-13)
+    // 첫 걸음 카드가 보이는 동안에는 거기에 [책 검색]이 있으므로 버튼을 숨긴다 (PRD F11)
     return (
       <section className="flex flex-col gap-3">
         <h2 className="text-subtitle">읽는 중</h2>
         <Card className="flex flex-col items-center gap-2 py-6 text-center">
           <p className="text-body font-bold">읽고 있는 책이 없어요</p>
           <p className="text-body text-text-sub">서재에 책을 담으면 여기에 보여요.</p>
-          <Link href="/library/search" className={`mt-1 ${buttonVariants({ variant: "secondary" })}`}>
-            책 찾기
-          </Link>
+          {!firstSteps.show && (
+            <Link href="/library/search" className={`mt-1 ${buttonVariants({ variant: "secondary" })}`}>
+              책 찾기
+            </Link>
+          )}
         </Card>
       </section>
     );

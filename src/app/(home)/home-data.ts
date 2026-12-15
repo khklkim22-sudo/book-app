@@ -1,6 +1,8 @@
 // 홈 숫자 카드에 쓰는 값 (PRD F5)
 import "server-only";
 
+import { cache } from "react";
+
 import { createClient } from "@/lib/supabase/server";
 
 /** 올해(year, 예: "2026") 완독 날짜가 있는 책 수. 완독 후 다른 상태로 바꿔도 완독 날짜가 남아 있으면 센다 (PRD F5) */
@@ -73,3 +75,35 @@ export async function getReadingBook(): Promise<{ book: ReadingBook | null; read
     readingCount: count ?? 1,
   };
 }
+
+export type FirstSteps = {
+  /** ① 첫 책 담기: 서재에 책이 1권 이상 */
+  hasBook: boolean;
+  /** ② 첫 기록 남기기: 기록이 1개 이상 */
+  hasNote: boolean;
+  /** 첫 걸음 카드를 보여 줄지(둘 중 하나라도 아직이면) */
+  show: boolean;
+};
+
+/**
+ * 홈 '첫 걸음' 카드 (PRD F11): 단계는 저장하지 않고 책 수·기록 수로 판단한다.
+ * 첫 걸음 카드·기록표·읽는 중 카드가 함께 쓰므로, 홈을 한 번 그리는 동안 한 번만 불러온다(cache)
+ */
+export const getFirstSteps = cache(async (): Promise<FirstSteps> => {
+  const supabase = await createClient();
+  // RLS로 내 것만. 1개만 있으면 되므로 개수 대신 1줄만 받아 본다
+  const [books, notes] = await Promise.all([
+    supabase.from("user_books").select("id").limit(1),
+    supabase.from("notes").select("id").limit(1),
+  ]);
+
+  const error = books.error ?? notes.error;
+  if (error) {
+    console.error("첫 걸음 단계 불러오기 실패", error.message, error.code, error.details);
+    throw new Error("홈을 불러오지 못했어요");
+  }
+
+  const hasBook = (books.data?.length ?? 0) > 0;
+  const hasNote = (notes.data?.length ?? 0) > 0;
+  return { hasBook, hasNote, show: !(hasBook && hasNote) };
+});
