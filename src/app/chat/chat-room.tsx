@@ -7,6 +7,7 @@ import { cn } from "cn";
 
 import { BookCover } from "@/components/book-cover";
 import { Card } from "@/components/card";
+import { chipToggleClass } from "@/components/emotion-chip-picker";
 import { EmptyState, ErrorState, LoadingState, Skeleton } from "@/components/screen-states";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { formatMonthDay } from "@/app/library/book-info";
@@ -19,6 +20,8 @@ import { askAiChat, type EvidenceCard } from "./actions";
 const MAX_QUESTION = 500;
 // 근거 카드는 처음에 2개만, 나머지는 "더 보기" (PRD F9)
 const FIRST_EVIDENCE = 2;
+// 대화 시작 전 추천 질문 칩 (PRD F9)
+const SUGGESTED_QUESTIONS = ["이번 달 내 키워드는?", "두 책의 공통점 찾기", "요즘 자주 떠올린 생각은?"];
 
 type Message =
   | { id: number; role: "user"; text: string }
@@ -125,7 +128,19 @@ export function ChatRoom({
       ) : (
         <div className="flex flex-col gap-4">
           {messages.length === 0 && !pending && (
-            <p className="text-body text-text-sub">내 기록에서 찾아 답해 드려요. 궁금한 걸 물어보세요.</p>
+            <div className="flex flex-col gap-3">
+              <p className="text-body text-text-sub">내 기록에서 찾아 답해 드려요. 궁금한 걸 물어보세요.</p>
+              {/* 추천 질문 칩: 누르면 바로 보낸다. 횟수를 다 썼으면 보낼 수 없으니 숨김 */}
+              {canType && (
+                <div className="flex flex-wrap gap-2">
+                  {SUGGESTED_QUESTIONS.map((q) => (
+                    <button key={q} type="button" className={chipToggleClass(false)} onClick={() => send(q)}>
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           )}
 
           {messages.map((m) =>
