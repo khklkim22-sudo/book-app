@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import { getMyNotes, type MyNote } from "./my-notes";
 import { SimilarNotesError } from "./similar-notes-error";
+import { fromNotesParams } from "./view";
 
 /** 뜻이 비슷한 기록 최대 개수 (PRD F10) */
 const SIMILAR_COUNT = 10;
@@ -38,6 +39,7 @@ export async function SimilarNotes({
     );
   }
 
+  const from = fromNotesParams({ query, chip });
   return (
     <SimilarSection>
       {similar.length === 0 ? (
@@ -48,8 +50,8 @@ export async function SimilarNotes({
             <li key={note.id}>
               <NoteCard
                 note={note}
-                book={{ title: note.book.title, href: `/books/${note.book.id}?from=notes` }}
-                href={`/notes/${note.id}/edit?from=notes`}
+                book={{ title: note.book.title, href: `/books/${note.book.id}?${from}` }}
+                href={`/notes/${note.id}/edit?${from}`}
               />
             </li>
           ))}

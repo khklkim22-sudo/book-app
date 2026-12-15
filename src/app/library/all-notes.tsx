@@ -14,7 +14,7 @@ import { getMyBooks } from "./my-books";
 import { filterNotes, filterNotesByChip, getMyNotes } from "./my-notes";
 import { SearchInput } from "./search/search-box";
 import { SimilarNotes, SimilarNotesSkeleton } from "./similar-notes";
-import { notesHref } from "./view";
+import { fromNotesParams, notesHref } from "./view";
 
 // 제목 옆 "기록 N개" (서재 '기록' 쪽)
 export async function NoteCount() {
@@ -26,7 +26,7 @@ export async function NoteCount() {
 // 검색어(query)가 있으면 밑줄 문장·내 생각에 그 글자가 들어간 기록만 보인다.
 // 감정 칩(chip, PRD F6)을 고르면 그 칩이 붙은 기록만. 검색어와 함께 쓰면 둘 다 맞는 기록만.
 // 검색어가 있으면 그 아래에 "뜻이 비슷한 기록"(PRD F10, similar-notes.tsx)이 이어진다.
-// 카드 위 책 제목을 누르면 책 상세로. 거기서 "‹ 서재"를 누르면 다시 '기록' 쪽으로 돌아온다(?from=notes)
+// 카드 위 책 제목을 누르면 책 상세로. 거기서 "‹ 서재"를 누르면 다시 '기록' 쪽으로 돌아온다(?from=notes, 검색어·칩도 그대로)
 export async function AllNotes({ query, chip }: { query: string; chip: Emotion | null }) {
   const [notes, books] = await Promise.all([getMyNotes(), getMyBooks()]);
 
@@ -60,6 +60,7 @@ export async function AllNotes({ query, chip }: { query: string; chip: Emotion |
   const searched = query ? filterNotes(notes, query) : notes;
   const shown = chip ? filterNotesByChip(searched, chip) : searched;
   const chipLabel = chip ? EMOTIONS.find((e) => e.key === chip)?.label : null;
+  const from = fromNotesParams({ query, chip });
 
   // 결과 개수 줄: "'공감' 기록 3개" / "'용기' 검색 결과 2개" / "'공감' · '용기' 검색 결과 1개"
   let summary: React.ReactNode = null;
@@ -124,8 +125,8 @@ export async function AllNotes({ query, chip }: { query: string; chip: Emotion |
             <li key={note.id}>
               <NoteCard
                 note={note}
-                book={{ title: note.book.title, href: `/books/${note.book.id}?from=notes` }}
-                href={`/notes/${note.id}/edit?from=notes`}
+                book={{ title: note.book.title, href: `/books/${note.book.id}?${from}` }}
+                href={`/notes/${note.id}/edit?${from}`}
               />
             </li>
           ))}

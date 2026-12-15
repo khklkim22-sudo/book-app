@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { BottomTab } from "@/components/bottom-tab";
 import { BackTopBar } from "@/components/top-bar";
 
+import { readNotesReturnHref } from "@/app/library/view";
+
 import { BookDetail, BookDetailSkeleton } from "./book-detail";
 
 export const metadata: Metadata = { title: "책 상세 · 독서 기록" };
@@ -25,8 +27,8 @@ export default function BookPage({ params, searchParams }: PageProps<"/books/[id
   );
 }
 
-// "‹ 서재": 서재 '기록' 쪽에서 들어왔으면(?from=notes) 다시 '기록' 쪽으로
+// "‹ 서재": 서재 '기록' 쪽에서 들어왔으면(?from=notes) 다시 '기록' 쪽으로. 고른 검색어·칩도 그대로
 async function BookBackBar({ searchParams }: { searchParams: PageProps<"/books/[id]">["searchParams"] }) {
-  const { from } = await searchParams;
-  return <BackTopBar backHref={from === "notes" ? "/library?view=notes" : "/library"} backLabel="서재" />;
+  const params = await searchParams;
+  return <BackTopBar backHref={readNotesReturnHref(params) ?? "/library"} backLabel="서재" />;
 }

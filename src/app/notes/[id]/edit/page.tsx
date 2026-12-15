@@ -6,6 +6,7 @@ import { NotebookPenIcon } from "lucide-react";
 import { EmptyState, LoadingState, Skeleton } from "@/components/screen-states";
 import { buttonVariants } from "@/components/ui/button";
 
+import { readNotesReturnHref } from "@/app/library/view";
 import { NoteForm } from "@/app/notes/new/note-form";
 
 import { getEditableNote } from "./my-note";
@@ -13,7 +14,7 @@ import { getEditableNote } from "./my-note";
 export const metadata: Metadata = { title: "기록 수정 · 독서 기록" };
 
 // 기록 수정(/notes/[id]/edit): 기록 추가 화면을 다시 쓴다. 하단 탭 없음 (PRD F4·Q12, UI.md 6장)
-// 서재 '기록' 쪽에서 오면 ?from=notes 가 붙어, 저장·취소 후 서재 '기록' 쪽으로 돌아간다. 아니면 책 상세로
+// 서재 '기록' 쪽에서 오면 ?from=notes 가 붙어, 저장·삭제 후 서재 '기록' 쪽(고른 검색어·칩 그대로)으로 돌아간다. 아니면 책 상세로
 export default function EditNotePage({ params, searchParams }: PageProps<"/notes/[id]/edit">) {
   return (
     <main className="flex flex-col gap-6 px-5 pt-12 pb-21">
@@ -31,7 +32,7 @@ async function EditNoteLoader({
   params: PageProps<"/notes/[id]/edit">["params"];
   searchParams: PageProps<"/notes/[id]/edit">["searchParams"];
 }) {
-  const [{ id }, { from }] = await Promise.all([params, searchParams]);
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const note = await getEditableNote(id);
 
   if (!note) {
@@ -49,7 +50,7 @@ async function EditNoteLoader({
     );
   }
 
-  const returnHref = from === "notes" ? "/library?view=notes" : `/books/${note.book.id}`;
+  const returnHref = readNotesReturnHref(query) ?? `/books/${note.book.id}`;
   return (
     <NoteForm
       books={[note.book]}
