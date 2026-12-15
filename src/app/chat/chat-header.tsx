@@ -1,14 +1,12 @@
-import Link from "next/link";
-import { cn } from "cn";
-
-import { EmptyState, LoadingState, Skeleton } from "@/components/screen-states";
-import { buttonVariants } from "@/components/ui/button";
+import { LoadingState, Skeleton } from "@/components/screen-states";
 import { AI_CHAT_DAILY_LIMIT } from "@/lib/ai-chat-limit";
 import { readingDay } from "@/lib/reading-day";
 import { createClient } from "@/lib/supabase/server";
 
-// AI 대화(/chat) 위쪽 (PRD F9, UI.md 6장): 제목 줄 + 오늘 남은 횟수 배지 + 밑줄·메모 수.
-// 기록이 하나도 없으면 빈 화면, 있으면 대화 시작 전 안내
+import { ChatRoom } from "./chat-room";
+
+// AI 대화(/chat) (PRD F9, UI.md 6장): 밑줄·메모 수와 오늘 남은 횟수를 불러와 대화 화면(ChatRoom)에 넘긴다.
+// 남은 횟수는 질문할 때마다 바뀌므로 배지는 ChatRoom이 그린다
 export async function ChatHeader() {
   const supabase = await createClient();
   // 모두 내 기록만 센다(RLS). head: true = 내용은 받지 않고 개수만
@@ -27,39 +25,12 @@ export async function ChatHeader() {
   const remaining = Math.max(0, AI_CHAT_DAILY_LIMIT - (usage.data?.count ?? 0));
 
   return (
-    <>
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="text-title">내 기록과 대화</h1>
-          {/* 0회여도 경고색을 쓰지 않는다 */}
-          <span
-            className={cn(
-              "shrink-0 rounded-lg px-2 py-1 text-sub",
-              remaining > 0 ? "bg-accent-bg text-accent-text" : "bg-track text-text-sub",
-            )}
-          >
-            오늘 {remaining}회 남음
-          </span>
-        </div>
-        <p className="text-sub text-text-sub">
-          밑줄 {quotes.count ?? 0}개 · 메모 {thoughts.count ?? 0}개에서 찾아 답해요
-        </p>
-      </div>
-
-      {noteCount === 0 ? (
-        <EmptyState
-          title="기록이 쌓이면 AI와 이야기할 수 있어요"
-          description="밑줄이나 메모를 남기면 그 기록에서 찾아 답해요."
-          action={
-            <Link href="/notes/new" className={buttonVariants({ variant: "primary" })}>
-              기록 추가
-            </Link>
-          }
-        />
-      ) : (
-        <p className="text-body text-text-sub">내 기록에서 찾아 답해 드려요. 궁금한 걸 물어보세요.</p>
-      )}
-    </>
+    <ChatRoom
+      quoteCount={quotes.count ?? 0}
+      memoCount={thoughts.count ?? 0}
+      hasNotes={noteCount > 0}
+      initialRemaining={remaining}
+    />
   );
 }
 
