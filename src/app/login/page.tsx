@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { LoginButtons } from "./login-buttons";
@@ -17,6 +18,13 @@ export default function LoginPage() {
       <Suspense>
         <LoginButtons />
       </Suspense>
+      {/* PRD F12: 로그인 전에도 처리방침을 볼 수 있게 */}
+      <Link
+        href="/privacy"
+        className="mt-2 flex h-11 items-center justify-center self-center rounded-lg px-2 text-sub text-text-sub active:bg-track"
+      >
+        개인정보 처리방침
+      </Link>
     </main>
   );
 }

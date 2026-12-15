@@ -46,9 +46,10 @@ export async function updateSession(request: NextRequest) {
   return supabaseResponse;
 }
 
-// 로그인 없이 열 수 있는 주소: 로그인 화면, 카카오·구글에서 돌아오는 주소
+// 로그인 없이 열 수 있는 주소: 로그인 화면, 카카오·구글에서 돌아오는 주소,
+// 개인정보 처리방침(PRD F12, 앱 심사에서 주소를 확인함)
 function isPublicPath(pathname: string) {
-  return pathname === "/login" || pathname.startsWith("/auth/");
+  return pathname === "/login" || pathname.startsWith("/auth/") || pathname === "/privacy";
 }
 
 // 다른 주소로 보낼 때도 새로 고친 로그인 쿠키·캐시 금지 헤더를 함께 넘긴다(공식 문서)
