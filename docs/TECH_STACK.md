@@ -21,6 +21,7 @@
 | 책 정보 | 카카오 책 검색 API | - | 국내 도서 메타데이터, 카카오 로그인과 같은 개발자 콘솔. 출시 전 약관 확인 | 다른 도서 API |
 | 사진 문장 추출 | Claude Haiku 5.5 (`claude-haiku-5-5`) | - | 사진을 읽고 문장을 뽑는 멀티모달 LLM, 빠르고 저렴 | 일반 OCR 서비스 |
 | Claude 연결 | @anthropic-ai/sdk | 1.20.0 | Anthropic 공식 라이브러리, 서버에서만 호출 | 직접 HTTP 호출 |
+| 바코드 읽기 (2단계 F8) | barcode-detector (+ zxing-wasm) | barcode-detector 3.2.6 (zxing-wasm 3.1.9) | 휴대폰의 바코드 읽기 기능이 안드로이드 크롬에만 있어 아이폰에서도 되게 채움. 휴대폰 기능이 있으면 그것을 쓰고, 없을 때만 불러옴. 읽기 파일(.wasm, 약 1MB)은 기본값대로 jsDelivr에서 받음 | 브라우저 기능만(아이폰 안 됨), @zxing/browser |
 | 배포 | Vercel | - | GitHub push 시 자동 배포, Next.js 제작사 | Netlify |
 | 코드 관리 | Git + GitHub (private) | Git 2.56.0 | 단계별 커밋, 백업, Vercel 연결 | - |
 

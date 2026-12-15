@@ -4,24 +4,34 @@ import { ChevronLeftIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 // UI.md 5장 상단바 (1) 뒤로가기("‹ 서재") + 제목
+// 돌아갈 주소가 정해져 있으면 backHref, 들어온 화면으로 돌아가야 하면 onBack(브라우저 코드에서만)
 function BackTopBar({
-  backHref,
   backLabel,
   title,
+  ...back
 }: {
-  backHref: string
   backLabel: string
   title?: string
-}) {
+} & ({ backHref: string } | { onBack: () => void })) {
+  const backClass =
+    "-ml-2 flex h-11 items-center gap-1 rounded-lg px-2 text-body text-text active:bg-track"
+  const backContent = (
+    <>
+      <ChevronLeftIcon className="size-5" aria-hidden />
+      {backLabel}
+    </>
+  )
   return (
     <header className="relative flex h-12 items-center">
-      <Link
-        href={backHref}
-        className="-ml-2 flex h-11 items-center gap-1 rounded-lg px-2 text-body text-text active:bg-track"
-      >
-        <ChevronLeftIcon className="size-5" aria-hidden />
-        {backLabel}
-      </Link>
+      {"backHref" in back ? (
+        <Link href={back.backHref} className={backClass}>
+          {backContent}
+        </Link>
+      ) : (
+        <button type="button" onClick={back.onBack} className={backClass}>
+          {backContent}
+        </button>
+      )}
       {title && (
         <h1 className="absolute left-1/2 -translate-x-1/2 text-body font-bold">{title}</h1>
       )}
