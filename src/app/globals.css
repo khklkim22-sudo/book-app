@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* dark: 스타일은 .dark 클래스가 있을 때만 (다크 모드 지원 여부는 UI.md 질문 Q9, 정해지기 전까지 적용 안 함) */
+/* dark: 스타일은 .dark 클래스가 있을 때만. 다크 모드는 당분간 지원하지 않아 .dark를 붙이지 않음 (UI.md Q9, DECISIONS 2026-12-15) */
 @custom-variant dark (&:is(.dark *));
 
 /*

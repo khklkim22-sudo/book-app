@@ -35,10 +35,10 @@
 
 ## 결정이 남은 질문
 - OpenAI 결제: 아직 못 함(2026-12-15). 결제 전에는 의미 검색 벡터가 만들어지지 않음(기록 저장·글자 검색은 정상)
-- PRD.md 8장 남은 질문 Q18
-- UI.md 질문 Q9
+- PRD·UI.md 질문은 모두 정함(2026-12-15 Q18·Q9)
 
 ## 완료
+- 2026-12-15 Q18·Q9 정리: 문구는 지금 문구로 확정(새 화면은 UI.md 8장 형식·같은 말투), 다크 모드는 당분간 지원 안 함. PRD·UI.md·DECISIONS 기록, globals.css 주석 고침
 - 2026-12-15 F11 첫 걸음 카드: home-first-steps.tsx(제목 "시작해 볼까요?" + 안내 한 줄, 단계 2줄: 원 24px 할 단계 primary 테두리·한 단계 primary 바탕 + 흰 체크·아직 border, 할 단계 아래에만 버튼: ① [책 검색]·[바코드로 찾기] ② [기록 추가]). home-data.ts getFirstSteps(cache, 책·기록 1줄씩만 받아 판단). home-summary.tsx 제목 아래·숫자 카드 위(Suspense 자리표시 없음). 카드가 보이는 동안 기록표 카드 [기록 추가]·읽는 중 빈 카드 [책 찾기] 숨김. 다른 계정이 없어 개발 서버에서만 작동하는 임시 코드로 '책·기록 없음'·'책만 있음' 상태를 보고 지움(커밋 안 함). 기존 계정에 카드 안 보임 확인. 데이터베이스 변경 없음. build·lint·tsc 확인
 - 2026-12-15 F10 의미 검색 3번 코드(결과 확인 미결): similar-notes.tsx SimilarNotes(빈 벡터 채우기 + 검색어 벡터 동시에 → match_notes(최대 10개, SIMILARITY_MIN 0.3, 글자 일치 결과 id 빼기, 감정 칩) → getMyNotes에서 카드 내용 찾기, 가까운 순서). 제목 "뜻이 비슷한 기록"(sub, text-sub), 찾는 중 자리표시 카드 2개(Suspense, 검색어·칩마다 다시), 없음 한 줄, 실패 similar-notes-error.tsx(ErrorState + router.refresh). all-notes.tsx: 검색어가 있는데 글자 일치 0개면 "이 단어가 들어간 기록은 없어요" 한 줄로 줄이고 아래 묶음. 실패 화면·[다시 시도] 화면 확인(OpenAI 429 상태). build·lint·tsc 확인
 - 2026-12-15 F10 의미 검색 2번 코드(확인 미결): src/lib/note-embeddings.ts(server-only, fetch로 OpenAI text-embedding-3-small, 15초 제한. 글 = 밑줄 문장 + 내 생각. 저장은 id + updated_at이 같을 때만(만드는 사이 고쳐진 기록은 건너뜀). fillMissingEmbeddings: 벡터 빈 내 기록 최근 순 100개씩). actions.ts createNote·updateNote: 저장 뒤 after()로 벡터 만들기(실패해도 저장 성공, 수정은 벡터가 비워졌을 때만). src/app/library/similar-notes.tsx: 검색어가 있으면 빈 벡터 채우기(지금은 화면 표시 없음, 실패는 로그만). 실제 호출은 OpenAI 크레딧 없음(429)으로 실패하는 것 확인 → 저장·검색 화면은 정상. build·lint·tsc 확인
