@@ -36,12 +36,26 @@ function pickThumbnail(raw: string): string | null {
   return raw.startsWith("https://") ? raw : null;
 }
 
+// 검색어가 ISBN이면 숫자만 남겨 돌려준다(아니면 null). 바코드로 읽은 값, 직접 입력한 값 모두 (PRD F8)
+// 10자리(마지막은 X일 수 있음) 또는 13자리. 사이의 '-'와 빈칸은 무시한다
+export function toIsbn(query: string): string | null {
+  const compact = query.replace(/[-\s]/g, "").toUpperCase();
+  return /^(\d{9}[\dX]|\d{13})$/.test(compact) ? compact : null;
+}
+
 export async function searchBooks(query: string): Promise<BookSearchResult[]> {
   const key = process.env.KAKAO_REST_API_KEY;
   if (!key) throw new Error("KAKAO_REST_API_KEY가 비어 있습니다");
 
   const url = new URL("https://dapi.kakao.com/v3/search/book");
-  url.searchParams.set("query", query);
+  // ISBN이면 카카오에 ISBN 칸에서만 찾게 한다(숫자가 제목에 들어간 다른 책이 섞이지 않음)
+  const isbn = toIsbn(query);
+  if (isbn) {
+    url.searchParams.set("query", isbn);
+    url.searchParams.set("target", "isbn");
+  } else {
+    url.searchParams.set("query", query);
+  }
   url.searchParams.set("size", String(SEARCH_SIZE));
 
   const res = await fetch(url, {
