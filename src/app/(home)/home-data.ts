@@ -107,3 +107,17 @@ export const getFirstSteps = cache(async (): Promise<FirstSteps> => {
   const hasNote = (notes.data?.length ?? 0) > 0;
   return { hasBook, hasNote, show: !(hasBook && hasNote) };
 });
+
+/** 따라 하기(PRD F20)를 끝내거나 건너뛴 적이 있는지 (profiles.tour_done_at이 채워져 있으면 true) */
+export async function getTourDone(): Promise<boolean> {
+  const supabase = await createClient();
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const userId = claimsData?.claims?.sub ?? "";
+
+  const { data, error } = await supabase.from("profiles").select("tour_done_at").eq("user_id", userId).maybeSingle();
+  if (error) {
+    console.error("따라 하기 기록 불러오기 실패", error.message, error.code, error.details);
+    throw new Error("홈을 불러오지 못했어요");
+  }
+  return data?.tour_done_at != null;
+}

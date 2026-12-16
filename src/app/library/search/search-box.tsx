@@ -7,6 +7,8 @@ import { ScanBarcodeIcon, SearchIcon } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { TOUR_SEARCH_PLACEHOLDER } from "@/components/tour/tour-steps";
+import { useTourStep } from "@/components/tour/tour-store";
 
 import { readQuery, type SearchParams } from "./query";
 
@@ -14,10 +16,18 @@ import { readQuery, type SearchParams } from "./query";
 // Enter를 누르면 주소가 /library/search?q=검색어 로 바뀌고 결과가 새로 나온다
 export function SearchBox({ searchParams }: { searchParams?: Promise<SearchParams> }) {
   const q = searchParams ? readQuery(use(searchParams)) : "";
+  // 따라 하기 2단계(PRD F20)에서는 흐린 예시 글자 "예: 데미안"
+  const tourStep = useTourStep();
   return (
     <BookSearchRow>
       <Form action="/library/search" role="search" className="flex-1">
-        <SearchInput key={q} defaultValue={q} autoFocus={!q} />
+        <SearchInput
+          key={q}
+          defaultValue={q}
+          autoFocus={!q}
+          data-tour="search-input"
+          {...(tourStep === 2 && { placeholder: TOUR_SEARCH_PLACEHOLDER })}
+        />
       </Form>
     </BookSearchRow>
   );
@@ -54,6 +64,8 @@ export function SearchInput(props: {
   autoFocus?: boolean;
   "aria-label"?: string;
   placeholder?: string;
+  /** 따라 하기(PRD F20)가 가리킬 곳 이름 */
+  "data-tour"?: string;
 }) {
   return (
     <div className="relative">

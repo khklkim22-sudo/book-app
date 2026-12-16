@@ -5,7 +5,9 @@ import { cn } from "cn";
 import { Card } from "@/components/card";
 import { buttonVariants } from "@/components/ui/button";
 
-import { getFirstSteps } from "./home-data";
+import { TourAutoStart } from "@/components/tour/tour-auto-start";
+
+import { getFirstSteps, getTourDone } from "./home-data";
 
 // 홈 '첫 걸음' 카드 (PRD F11 온보딩, UI.md 홈 '첫 걸음'): 책·기록이 없을 때만 홈 맨 위에.
 // ① 첫 책 담기 → ② 첫 기록 남기기. 지금 할 단계에만 버튼, 한 단계는 체크 + 흐린 글자, 둘 다 하면 사라진다.
@@ -13,9 +15,13 @@ import { getFirstSteps } from "./home-data";
 export async function HomeFirstSteps() {
   const { hasBook, hasNote, show } = await getFirstSteps();
   if (!show) return null;
+  // 따라 하기(PRD F20): 끝내거나 건너뛴 적이 없으면 자동으로 시작. 책이 없으면 1단계부터
+  // (책은 있고 기록이 없으면 4단계부터 — F20 체크리스트 3번에서 4단계를 만들면 켠다)
+  const tourDone = await getTourDone();
 
   return (
     <Card className="flex flex-col gap-3">
+      {!tourDone && !hasBook && <TourAutoStart step={1} />}
       <div className="flex flex-col gap-1">
         <h2 className="text-subtitle">시작해 볼까요?</h2>
         <p className="text-body text-text-sub">책 한 권을 담고 밑줄 한 줄을 남겨 보세요.</p>
@@ -24,7 +30,7 @@ export async function HomeFirstSteps() {
       <ol className="flex flex-col gap-3">
         <Step number={1} label="첫 책 담기" state={hasBook ? "done" : "current"}>
           <div className="flex flex-wrap gap-2">
-            <Link href="/library/search" className={buttonVariants({ variant: "primary" })}>
+            <Link href="/library/search" className={buttonVariants({ variant: "primary" })} data-tour="home-search">
               책 검색
             </Link>
             <Link href="/library/scan" className={buttonVariants({ variant: "secondary" })}>

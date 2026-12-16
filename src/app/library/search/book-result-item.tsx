@@ -9,6 +9,7 @@ import type { BookSearchResult } from "@/lib/kakao-books";
 
 import { addBookToLibrary } from "./actions";
 import { callAction } from "@/lib/call-action";
+import { advanceTour } from "@/components/tour/tour-store";
 
 // 검색 결과 한 줄: 표지 52×74 / 제목 / 저자 · 출판사 / [담기] 또는 "서재에 있음"
 export function BookResultItem({ book, inLibrary }: { book: BookSearchResult; inLibrary: boolean }) {
@@ -25,6 +26,8 @@ export function BookResultItem({ book, inLibrary }: { book: BookSearchResult; in
         return;
       }
       setAdded(true);
+      // 따라 하기 3단계(PRD F20): 어떤 책이든 담으면(이미 있던 책이어도) 다음 단계로
+      advanceTour(3, 4);
       if (result.status === "added") toast.success("서재에 담았어요");
       else toast("이미 서재에 있는 책이에요");
     });
@@ -47,6 +50,7 @@ export function BookResultItem({ book, inLibrary }: { book: BookSearchResult; in
           onClick={add}
           loading={pending}
           aria-label={`${book.title} 서재에 담기`}
+          data-tour="add-book"
         >
           담기
         </Button>

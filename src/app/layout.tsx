@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Sans_KR } from "next/font/google";
 import "./globals.css";
+import { TourLayer } from "@/components/tour/tour-layer";
 import { Toaster } from "@/components/ui/sonner";
 
 // UI.md 3장: Noto Sans KR, 굵기 400 / 500 / 700
@@ -36,6 +37,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* UI.md 1장: PC에서는 가운데 정렬, 최대 폭 480px */}
         <div className="mx-auto flex w-full max-w-app flex-1 flex-col">{children}</div>
         <Toaster />
+        {/* 따라 하기(PRD F20): 따라 하는 중일 때만 화면 위에 겹친다 */}
+        <TourLayer />
       </body>
     </html>
   );
