@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { NoteCard, type NoteCardData } from "@/components/note-card";
-import { cn } from "cn";
+import { SortToggle } from "@/components/sort-toggle";
 
 export type BookNote = NoteCardData & { createdAt: string };
 
@@ -39,32 +39,7 @@ export function BookNoteList({ notes }: { notes: BookNote[] }) {
       <div className="flex items-center justify-between">
         <h2 className="text-subtitle">내 기록 {notes.length}</h2>
         {notes.length > 1 && (
-          <div role="radiogroup" aria-label="기록 정렬" className="flex items-center text-sub">
-            {SORT_OPTIONS.map((option, i) => {
-              const selected = option.value === order;
-              return (
-                <span key={option.value} className="flex items-center">
-                  {i > 0 && (
-                    <span aria-hidden className="text-text-sub">
-                      ·
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() => setOrder(option.value)}
-                    className={cn(
-                      "h-11 px-2 transition-colors active:opacity-60",
-                      selected ? "font-bold text-text" : "text-text-sub"
-                    )}
-                  >
-                    {option.label}
-                  </button>
-                </span>
-              );
-            })}
-          </div>
+          <SortToggle label="기록 정렬" options={SORT_OPTIONS} value={order} onChange={setOrder} />
         )}
       </div>
       <ul className="flex flex-col gap-4">

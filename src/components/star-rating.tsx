@@ -51,4 +51,20 @@ function StarRating({
   )
 }
 
-export { StarRating }
+// UI.md 5장 별점(목록 보기 전용): 별 5개 16px 가로, 별점까지 primary 채움, 나머지 track. 누를 수 없음 (PRD F13)
+// 화면 읽기 도구에는 "별점 4점"으로 읽힌다
+function StarDisplay({ value, className }: { value: number; className?: string }) {
+  return (
+    <span role="img" aria-label={`별점 ${value}점`} className={cn("inline-flex items-center", className)}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <StarIcon
+          key={n}
+          aria-hidden
+          className={cn("size-4", n <= value ? "fill-primary text-primary" : "fill-track text-track")}
+        />
+      ))}
+    </span>
+  )
+}
+
+export { StarDisplay, StarRating }

@@ -1,19 +1,25 @@
 import Link from "next/link";
 import { LibraryIcon } from "lucide-react";
 
-import { BookCover } from "@/components/book-cover";
-import { Card } from "@/components/card";
 import { EmptyState, LoadingState, Skeleton } from "@/components/screen-states";
 import { buttonVariants } from "@/components/ui/button";
 
-import { formatMonthDay } from "./book-info";
 import { BookShelf } from "./book-shelf";
 import { getMyBooks, type MyBook } from "./my-books";
+import { RecentFinished } from "./recent-finished";
 
 // 제목 옆 "총 N권"
 export async function TotalCount() {
   const books = await getMyBooks();
   return <p className="text-body text-text-sub">총 {books.length}권</p>;
+}
+
+// "최근 완독"에 보일 책: 완독 날짜 최신순 5권. 정렬(별점순·날짜순)은 이 5권 안에서만 (PRD F13)
+function recentFinished(books: MyBook[]): MyBook[] {
+  return books
+    .filter((b) => b.status === "done")
+    .sort((a, b) => (b.finishedAt ?? "").localeCompare(a.finishedAt ?? ""))
+    .slice(0, 5);
 }
 
 // 상태 칩 + 책 그리드 + 최근 완독. 서재가 비어 있으면 안내 + [책 검색]
@@ -38,56 +44,8 @@ export async function LibraryContent() {
   return (
     <>
       <BookShelf books={books} />
-      <RecentFinished books={books} />
+      <RecentFinished books={recentFinished(books)} />
     </>
-  );
-}
-
-// "최근 완독": 완독 날짜 최신순 5권
-function RecentFinished({ books }: { books: MyBook[] }) {
-  const finished = books
-    .filter((b) => b.status === "done")
-    .sort((a, b) => (b.finishedAt ?? "").localeCompare(a.finishedAt ?? ""))
-    .slice(0, 5);
-
-  return (
-    <section aria-labelledby="recent-finished" className="flex flex-col gap-3">
-      <h2 id="recent-finished" className="text-subtitle">
-        최근 완독
-      </h2>
-      {finished.length === 0 ? (
-        <p className="text-body text-text-sub">다 읽은 책이 여기에 모여요.</p>
-      ) : (
-        <Card className="p-0">
-          <ul className="divide-y divide-border">
-            {finished.map((book) => (
-              <li key={book.id}>
-                <Link href={`/books/${book.id}`} className="flex items-center gap-3 px-4 py-3 active:bg-track">
-                  <BookCover src={book.thumbnailUrl} title={book.title} width={52} height={74} className="h-18.5 w-13" />
-                  <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <p className="line-clamp-2 text-body font-bold">{book.title}</p>
-                    {book.authors.length > 0 && (
-                      <p className="line-clamp-1 text-sub text-text-sub">{book.authors.join(", ")}</p>
-                    )}
-                    {book.finishedAt && (
-                      <p className="text-sub text-text-sub">
-                        {formatMonthDay(book.finishedAt)} 완독
-                        {book.rating !== null && (
-                          <>
-                            {" · "}
-                            <span aria-label={`별점 ${book.rating}점`}>★ {book.rating}</span>
-                          </>
-                        )}
-                      </p>
-                    )}
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-    </section>
   );
 }
 
