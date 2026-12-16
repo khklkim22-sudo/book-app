@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { CONTACT_EMAIL, OPERATOR_NAME, PRIVACY_EFFECTIVE_DATE } from "@/lib/app-info";
 import { createClient } from "@/lib/supabase/server";
@@ -51,16 +52,23 @@ const SECTIONS: { title: string; body: string[] }[] = [
   },
 ];
 
-export default async function PrivacyPage() {
-  // 처음 연 화면에서 '뒤로'를 누르면 로그인했으면 내 정보, 아니면 로그인으로
+// 처음 연 화면에서 '뒤로'를 누르면 로그인했으면 내 정보, 아니면 로그인으로.
+// 로그인 확인(쿠키)은 미리 만들 수 없어서 이 줄만 Suspense 안에서 나중에 채운다(배포 빌드가 멈추지 않게).
+// 확인하는 동안에는 같은 모양의 줄('뒤로'는 로그인으로)을 먼저 보여 준다
+async function PrivacyBack() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const fallbackHref = data?.claims?.sub ? "/me" : "/login";
+  return <PrivacyBackBar fallbackHref={fallbackHref} />;
+}
 
+export default function PrivacyPage() {
   return (
     <main className="flex flex-col gap-6 px-5 pb-12">
       <div className="flex flex-col gap-1">
-        <PrivacyBackBar fallbackHref={fallbackHref} />
+        <Suspense fallback={<PrivacyBackBar fallbackHref="/login" />}>
+          <PrivacyBack />
+        </Suspense>
         <p className="text-sub text-text-sub">시행일: {PRIVACY_EFFECTIVE_DATE}</p>
       </div>
       <p className="text-body leading-relaxed">
