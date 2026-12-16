@@ -34,6 +34,13 @@ export function cardFontSize(text: string): number {
   return FONT_SIZES[i];
 }
 
+// 가장 알맞은 글자 크기로도 문장 칸 최대 높이를 넘을 것 같은지(줄바꿈이 아주 많을 때). 넘으면 카드 아래쪽이 잘린다
+// 문장 카드 화면이 입력창 아래에 "줄이 많아 카드에 다 들어가지 않아요…" 안내를 보일 때 쓴다(어림값)
+export function cardTextOverflows(text: string): boolean {
+  const size = cardFontSize(text);
+  return estimateLines(text, size) * size * CARD_LINE_HEIGHT > CARD_TEXT_MAX_HEIGHT;
+}
+
 // 카드 문장을 줄 단위로(빈 줄도 한 줄)
 export function cardLines(text: string): string[] {
   return text.split("\n");

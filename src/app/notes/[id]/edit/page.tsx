@@ -5,6 +5,7 @@ import { NotebookPenIcon } from "lucide-react";
 
 import { EmptyState, LoadingState, Skeleton } from "@/components/screen-states";
 import { buttonVariants } from "@/components/ui/button";
+import { toQueryString } from "@/lib/query-string";
 
 import { readNotesReturnHref } from "@/app/library/view";
 import { NoteForm } from "@/app/notes/new/note-form";
@@ -62,6 +63,8 @@ async function EditNoteLoader({
         page: note.page,
         emotions: note.emotions,
         returnHref,
+        // 기록 수정 주소 뒤 조건(?from=notes 등)을 문장 카드 화면에도 들고 가서, 돌아왔을 때 돌아갈 곳이 그대로
+        cardHref: `/notes/${note.id}/card${toQueryString(query)}`,
       }}
     />
   );

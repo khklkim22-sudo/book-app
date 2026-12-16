@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookPlusIcon, CheckIcon } from "lucide-react";
+import { BookPlusIcon, CheckIcon, ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "cn";
 
@@ -51,6 +51,8 @@ export type NoteEdit = {
   emotions: Emotion[];
   /** 저장·취소 후 돌아갈 화면 (책 상세 또는 서재 '기록') */
   returnHref: string;
+  /** [문장 카드 만들기]로 갈 문장 카드 화면 주소 (PRD F16) */
+  cardHref: string;
 };
 
 export function NoteForm({
@@ -218,6 +220,19 @@ export function NoteForm({
         <EmotionChipPicker value={emotions} onChange={setEmotions} disabled={saving} />
       </form>
 
+      {edit && edit.quote?.trim() && (
+        <SentenceCardButton
+          href={edit.cardHref}
+          unsaved={
+            quote !== (edit.quote ?? "") ||
+            thought !== (edit.thought ?? "") ||
+            page !== (edit.page ? String(edit.page) : "") ||
+            !sameEmotions(emotions, normalizeEmotions(edit.emotions))
+          }
+          disabled={saving}
+        />
+      )}
+
       {edit && <DeleteNoteButton noteId={edit.noteId} returnHref={edit.returnHref} disabled={saving} />}
 
       <FixedBottomButton type="submit" form="note-form" loading={saving} disabled={photo.busy}>
@@ -225,6 +240,40 @@ export function NoteForm({
       </FixedBottomButton>
     </>
   );
+}
+
+// 기록 수정의 [문장 카드 만들기](보조 버튼, 폭 가득, PRD F16). 저장된 밑줄 문장이 있을 때만 보인다
+// 고치는 중(저장하지 않은 변경이 있음)이면 누를 수 없고 아래에 안내. 카드는 저장된 밑줄 문장으로 만들기 때문
+function SentenceCardButton({ href, unsaved, disabled }: { href: string; unsaved: boolean; disabled: boolean }) {
+  const label = (
+    <>
+      <ImageIcon aria-hidden />
+      문장 카드 만들기
+    </>
+  );
+  if (!unsaved && !disabled) {
+    return (
+      <Link href={href} className={buttonVariants({ variant: "secondary", className: "w-full" })}>
+        {label}
+      </Link>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <Button type="button" variant="secondary" className="w-full" disabled aria-describedby="card-unsaved-hint">
+        {label}
+      </Button>
+      {unsaved && (
+        <p id="card-unsaved-hint" className="text-sub text-text-sub">
+          저장한 뒤 카드를 만들 수 있어요
+        </p>
+      )}
+    </div>
+  );
+}
+
+function sameEmotions(a: Emotion[], b: Emotion[]): boolean {
+  return a.length === b.length && a.every((e) => b.includes(e));
 }
 
 // 책 고르기 줄: 표지·제목·저자 + "변경" → 바텀 시트에서 서재의 책 고르기('읽는 중'이 맨 위)
