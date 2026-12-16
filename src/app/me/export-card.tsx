@@ -57,11 +57,11 @@ export function ExportCard({ hasNotes }: { hasNotes: boolean }) {
         <div className="grid grid-cols-2 gap-2">
           <Button variant="secondary" loading={busy === "csv"} disabled={busy !== null} onClick={() => download("csv")}>
             <DownloadIcon className="size-4" aria-hidden />
-            CSV로 내려받기
+            CSV
           </Button>
           <Button variant="secondary" loading={busy === "md"} disabled={busy !== null} onClick={() => download("md")}>
             <DownloadIcon className="size-4" aria-hidden />
-            Markdown으로 내려받기
+            Markdown
           </Button>
         </div>
       ) : (
