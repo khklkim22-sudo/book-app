@@ -6,18 +6,21 @@ import { LoadingState, Skeleton } from "@/components/screen-states"
 // UI.md 5장 숫자 카드: 이름(sub, text-sub) + 큰 숫자(stat, primary) + 단위(body). 홈·독서 기록표에서 함께 쓴다
 // href가 있으면 카드 전체가 링크(누르는 동안 track 배경). 홈에서는 /stats로 간다 (PRD F7)
 // goal이 있으면 숫자 아래에 "/ 목표 20일"(sub, text-sub). 홈에서 목표를 정했을 때만 (PRD F7)
+// note가 있으면 숫자 아래에 그 글자(sub, text-sub). 홈 연속 기록 카드의 "최장 27일" (PRD F13)
 function StatCard({
   label,
   value,
   unit,
   href,
   goal,
+  note,
 }: {
   label: string
   value: number
   unit: string
   href?: string
   goal?: number | null
+  note?: string
 }) {
   const content = (
     <>
@@ -32,6 +35,7 @@ function StatCard({
           {unit}
         </p>
       )}
+      {note && <p className="text-sub text-text-sub">{note}</p>}
     </>
   )
 

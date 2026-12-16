@@ -18,6 +18,8 @@ export async function HomeSummary() {
 
   // 연속 기록이 끊겼을 때만 "다시 시작해 볼까요?". 기록이 한 번도 없으면 문구 없음 (DECISIONS 2026-12-13)
   const showRestart = summary.streak === 0 && summary.recordedDates.size > 0;
+  // 최장 기록은 기록이 한 번이라도 있을 때만 (PRD F13)
+  const longestNote = summary.recordedDates.size > 0 ? `최장 ${summary.longestStreak}일` : undefined;
 
   return (
     <>
@@ -34,7 +36,7 @@ export async function HomeSummary() {
       <div className="flex flex-col gap-2">
         {/* 누르면 독서 기록표(/stats)로 (PRD F7) */}
         <div className="grid grid-cols-3 gap-2">
-          <StatCard label="연속 기록" value={summary.streak} unit="일" href="/stats" />
+          <StatCard label="연속 기록" value={summary.streak} unit="일" href="/stats" note={longestNote} />
           <StatCard
             label="이번 달 기록일"
             value={summary.monthDays}
