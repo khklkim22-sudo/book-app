@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon, Loader2Icon } from "lucide-react";
 
 import { cn } from "cn";
 
@@ -32,6 +32,32 @@ export function ListRow({ label, value, href }: { label: string; value?: string;
     <a href={href} className={pressClass}>
       {content}
     </a>
+  );
+}
+
+// 동작 줄(PRD F14, 예: 로그아웃): 화면을 옮기지 않고 동작만 하므로 › 없이 이름만.
+// 누르는 동안 track 배경, 처리 중(loading)에는 오른쪽에 로딩 표시와 함께 다시 누를 수 없다
+export function ListRowButton({
+  label,
+  loading = false,
+  disabled,
+  className,
+  ...props
+}: { label: string; loading?: boolean } & Omit<React.ComponentProps<"button">, "children">) {
+  return (
+    <button
+      type="button"
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      className={cn(
+        "flex h-13 w-full items-center justify-between gap-3 px-4 text-left transition-colors active:bg-track disabled:pointer-events-none",
+        className
+      )}
+      {...props}
+    >
+      <span className="text-body">{label}</span>
+      {loading && <Loader2Icon className="size-4 animate-spin text-text-sub" aria-hidden />}
+    </button>
   );
 }
 

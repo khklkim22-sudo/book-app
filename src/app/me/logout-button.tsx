@@ -2,14 +2,10 @@
 
 import { useFormStatus } from "react-dom";
 
-import { Button } from "@/components/ui/button";
+import { ListRowButton } from "@/components/list-row";
 
-// form 안에서 쓰는 로그아웃 버튼. 처리 중에는 로딩 표시와 함께 다시 누를 수 없다
+// form 안에서 쓰는 로그아웃 줄('계정' 목록 줄 카드, PRD F14). 처리 중에는 로딩 표시와 함께 다시 누를 수 없다
 export function LogoutButton() {
   const { pending } = useFormStatus();
-  return (
-    <Button type="submit" variant="text" size="text" className="text-text-sub" loading={pending}>
-      로그아웃
-    </Button>
-  );
+  return <ListRowButton type="submit" label="로그아웃" loading={pending} />;
 }
