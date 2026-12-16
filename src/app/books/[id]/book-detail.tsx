@@ -16,7 +16,7 @@ import { DeleteBookButton } from "./delete-book-button";
 import { PageRecorder } from "./page-recorder";
 import { StatusPicker } from "./status-picker";
 
-// 책 상세 내용: 표지·제목·저자·출판사·상태 배지, 진행 카드, 버튼 두 개, "내 기록 N" + 기록 카드 목록,
+// 책 상세 내용: 표지·제목·저자·출판사·상태 배지, 진행 카드(안에 버튼 두 개), "내 기록 N" + 기록 카드 목록,
 // 맨 아래 "서재에서 삭제" (UI.md 6장). 기록 목록은 페이지순·최신순으로 바꿀 수 있다(book-note-list.tsx)
 export async function BookDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -72,14 +72,14 @@ export async function BookDetail({ params }: { params: Promise<{ id: string }> }
           </div>
         )}
         <ProgressBar value={percent ?? 0} label={`${book.title} 진행률`} className="h-2" />
+        {/* 버튼 두 개는 진행 카드 안, 진행 막대 아래 (PRD F13) */}
+        <div className="mt-1 grid grid-cols-2 gap-2">
+          <PageRecorder bookId={book.id} currentPage={book.currentPage} totalPages={book.totalPages} />
+          <Link href={addNoteHref} className={buttonVariants({ variant: "primary" })}>
+            밑줄·메모 추가
+          </Link>
+        </div>
       </Card>
-
-      <div className="grid grid-cols-2 gap-2">
-        <PageRecorder bookId={book.id} currentPage={book.currentPage} totalPages={book.totalPages} />
-        <Link href={addNoteHref} className={buttonVariants({ variant: "primary" })}>
-          밑줄·메모 추가
-        </Link>
-      </div>
 
       <section className="flex flex-col gap-3">
         {notes.length === 0 ? (
@@ -118,11 +118,8 @@ export function BookDetailSkeleton() {
           <Skeleton className="h-7 w-32 rounded-full" />
         </div>
       </div>
-      <Skeleton className="h-21 w-full" />
-      <div className="grid grid-cols-2 gap-2">
-        <Skeleton className="h-12" />
-        <Skeleton className="h-12" />
-      </div>
+      {/* 진행 카드(숫자·막대·버튼 두 개) 자리 */}
+      <Skeleton className="h-35 w-full" />
     </LoadingState>
   );
 }
