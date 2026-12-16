@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { DownloadIcon, Share2Icon } from "lucide-react";
 import { cn } from "cn";
+import { toast } from "sonner";
 
 import { FixedBottomBar } from "@/components/fixed-bottom-button";
 import { ErrorState, Skeleton } from "@/components/screen-states";
@@ -43,6 +44,55 @@ export function SentenceCardEditor({
   const empty = text.trim() === "";
   const preview = useCardPreview(noteId, previewText.trim() === "" ? null : previewText, attempt);
   const length = cardTextLength(text);
+  const canShare = useCanShareFiles();
+  const [busy, setBusy] = useState<"share" | "save" | null>(null);
+
+  // 누른 때의 문장으로 만든 카드 그림: 미리보기가 이미 그 문장이면 그대로, 아니면 서버에서 새로 받는다
+  async function cardBlob(): Promise<Blob> {
+    if (preview.blob && preview.blobText === text) return preview.blob;
+    const res = await fetch(cardImageUrl(noteId, text), { cache: "no-store" });
+    if (!res.ok) throw new Error(`카드 받기 실패 ${res.status}`);
+    return res.blob();
+  }
+
+  // [공유하기]: 휴대폰 공유창으로 PNG 파일을 보낸다. 공유창을 닫으면(AbortError) 아무 안내 없음
+  async function share() {
+    setBusy("share");
+    try {
+      const blob = await cardBlob();
+      const file = new File([blob], CARD_FILE_NAME, { type: "image/png" });
+      await navigator.share({ files: [file] });
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") return;
+      console.error("문장 카드 공유 실패", e instanceof Error ? e.message : e);
+      toast.error(ACTION_ERROR);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  // [이미지 저장]: PNG를 "문장카드.png"로 내려받는다 + 토스트
+  async function save() {
+    setBusy("save");
+    try {
+      const blob = await cardBlob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = CARD_FILE_NAME;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      // 내려받기가 시작될 시간을 준 뒤 임시 주소를 버린다
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      toast.success("이미지를 저장했어요");
+    } catch (e) {
+      console.error("문장 카드 저장 실패", e instanceof Error ? e.message : e);
+      toast.error(ACTION_ERROR);
+    } finally {
+      setBusy(null);
+    }
+  }
 
   // 입력창 아래 안내는 한 줄만: 비었음 > 300자 넘음(긴 밑줄 문장을 채웠을 때) > 줄이 많아 잘림
   const hint = empty
@@ -75,14 +125,22 @@ export function SentenceCardEditor({
         />
       </div>
 
-      {/* 공유·저장은 다음 단계(PRD F16 체크리스트 3번)에서 붙인다 */}
+      {/* 파일 공유가 안 되는 휴대폰은 [공유하기]를 숨기고 [이미지 저장]을 주 버튼으로 폭 가득 */}
       <FixedBottomBar>
-        <Button size="lg" disabled={empty}>
-          <Share2Icon aria-hidden />
-          공유하기
-        </Button>
-        <Button size="lg" variant="secondary" disabled={empty}>
-          <DownloadIcon aria-hidden />
+        {canShare && (
+          <Button size="lg" loading={busy === "share"} disabled={empty || busy !== null} onClick={share}>
+            {busy !== "share" && <Share2Icon aria-hidden />}
+            공유하기
+          </Button>
+        )}
+        <Button
+          size="lg"
+          variant={canShare ? "secondary" : "primary"}
+          loading={busy === "save"}
+          disabled={empty || busy !== null}
+          onClick={save}
+        >
+          {busy !== "save" && <DownloadIcon aria-hidden />}
           이미지 저장
         </Button>
       </FixedBottomBar>
@@ -90,11 +148,38 @@ export function SentenceCardEditor({
   );
 }
 
+const CARD_FILE_NAME = "문장카드.png";
+const ACTION_ERROR = "카드를 만들지 못했어요. 다시 시도해 주세요";
+
+function cardImageUrl(noteId: string, text: string): string {
+  return `/notes/${noteId}/card/image?text=${encodeURIComponent(text)}`;
+}
+
+// 이 휴대폰(브라우저)이 공유창으로 파일(PNG)을 보낼 수 있는지. 서버에서 그릴 때는 모르므로 false
+function useCanShareFiles(): boolean {
+  return useSyncExternalStore(subscribeNothing, canShareFiles, () => false);
+}
+
+function subscribeNothing() {
+  return () => {};
+}
+
+function canShareFiles(): boolean {
+  if (typeof navigator === "undefined" || typeof navigator.canShare !== "function") return false;
+  try {
+    return navigator.canShare({ files: [new File([""], CARD_FILE_NAME, { type: "image/png" })] });
+  } catch {
+    return false;
+  }
+}
+
 type CardPreviewState = {
   /** 마지막으로 다 받은 카드 그림(브라우저 안 임시 주소). 아직 없으면 null */
   url: string | null;
-  /** 그 그림 파일. 공유·저장(다음 단계)에서 쓴다 */
+  /** 그 그림 파일. 공유·저장에서 쓴다 */
   blob: Blob | null;
+  /** 그 그림을 만든 문장 */
+  blobText: string | null;
   /** 지금 문장으로 새 그림을 받는 중 */
   loading: boolean;
   /** 지금 문장으로 그림을 받지 못한 이유. 없으면 null */
@@ -106,14 +191,14 @@ type Fetched = { key: string; error: string | null };
 // 카드 그림 받기: 문장이 바뀌면 서버(/notes/[id]/card/image)에 새로 받고, 받는 동안은 이전 그림을 그대로 둔다
 // text가 null(비었음)이면 받지 않고 이전 그림을 그대로. attempt가 바뀌면 같은 문장으로 다시 받는다
 function useCardPreview(noteId: string, text: string | null, attempt: number): CardPreviewState {
-  const [shown, setShown] = useState<{ url: string; blob: Blob } | null>(null);
+  const [shown, setShown] = useState<{ url: string; blob: Blob; text: string } | null>(null);
   const [fetched, setFetched] = useState<Fetched | null>(null);
   const key = text === null ? null : `${attempt}\n${text}`;
 
   useEffect(() => {
     if (text === null || key === null) return;
     const controller = new AbortController();
-    const url = `/notes/${noteId}/card/image?text=${encodeURIComponent(text)}`;
+    const url = cardImageUrl(noteId, text);
 
     (async () => {
       try {
@@ -124,7 +209,7 @@ function useCardPreview(noteId: string, text: string | null, attempt: number): C
           return;
         }
         const blob = await res.blob();
-        setShown({ url: URL.createObjectURL(blob), blob });
+        setShown({ url: URL.createObjectURL(blob), blob, text });
         setFetched({ key, error: null });
       } catch (e) {
         if (controller.signal.aborted) return;
@@ -146,6 +231,7 @@ function useCardPreview(noteId: string, text: string | null, attempt: number): C
   return {
     url: shown?.url ?? null,
     blob: shown?.blob ?? null,
+    blobText: shown?.text ?? null,
     loading: key !== null && !done,
     error: done ? fetched.error : null,
   };
