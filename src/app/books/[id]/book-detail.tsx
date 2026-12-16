@@ -85,15 +85,11 @@ export async function BookDetail({ params }: { params: Promise<{ id: string }> }
         {notes.length === 0 ? (
           <>
             <h2 className="text-subtitle">내 기록 0</h2>
+            {/* 다음 행동 버튼은 바로 위 진행 카드의 [밑줄·메모 추가] 하나만 (PRD F14) */}
             <EmptyState
               icon={NotebookPenIcon}
               title="아직 기록이 없어요"
               description="마음에 남은 문장이나 생각을 남겨 보세요."
-              action={
-                <Link href={addNoteHref} className={buttonVariants({ variant: "secondary" })}>
-                  밑줄·메모 추가
-                </Link>
-              }
             />
           </>
         ) : (
