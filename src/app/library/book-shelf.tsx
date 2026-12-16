@@ -64,7 +64,8 @@ function ShelfBook({ book }: { book: ShelfBookData }) {
   const barValue = percent ?? (book.status === "done" ? 100 : 0);
 
   return (
-    <Link href={`/books/${book.id}`} className="flex flex-col gap-2 rounded-lg active:opacity-80">
+    // 누르는 동안 track 배경(PRD F14, UI.md 4장). 바깥으로 4px 넓혀 배경이 표지에 딱 붙지 않게(-m-1 p-1, 자리는 그대로)
+    <Link href={`/books/${book.id}`} className="-m-1 flex flex-col gap-2 rounded-lg p-1 active:bg-track">
       <BookCover src={book.thumbnailUrl} title={book.title} width={128} height={192} className="aspect-[2/3] h-auto w-full" />
       <ProgressBar value={barValue} label={`${book.title} 진행률`} />
       <div className="flex flex-col gap-1">

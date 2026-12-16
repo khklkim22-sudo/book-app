@@ -70,7 +70,7 @@ export async function HomeReading() {
       {readingCount >= 2 && (
         <Link
           href="/library"
-          className="flex h-11 items-center justify-center text-sub text-text-sub active:opacity-80"
+          className="flex h-11 items-center justify-center rounded-lg text-sub text-text-sub active:bg-track"
         >
           읽는 중 {readingCount}권 모두 보기 ›
         </Link>
