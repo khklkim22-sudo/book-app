@@ -8,10 +8,10 @@ import { BookCover } from "@/components/book-cover";
 import { ProgressBar } from "@/components/progress-bar";
 
 import { STATUSES, progressPercent } from "./book-info";
-import type { BookStatus, MyBook } from "./my-books";
+import type { BookStatus, ShelfBook as ShelfBookData } from "./my-books";
 
 // 상태 칩 4개 + 고른 상태의 책 그리드(3열). 처음에는 '읽는 중'이 골라져 있다
-export function BookShelf({ books }: { books: MyBook[] }) {
+export function BookShelf({ books }: { books: ShelfBookData[] }) {
   const [selected, setSelected] = useState<BookStatus>("reading");
   const shown = books.filter((b) => b.status === selected);
   const current = STATUSES.find((s) => s.value === selected)!;
@@ -56,11 +56,11 @@ export function BookShelf({ books }: { books: MyBook[] }) {
   );
 }
 
-// UI.md 5장 책 표지(그리드형): 2:3 표지 / 진행 막대 / 제목 / "54%"
-// ("· 밑줄 9"는 기록(notes) 기능을 만들 때 붙인다)
-function ShelfBook({ book }: { book: MyBook }) {
+// UI.md 5장 책 표지(그리드형): 2:3 표지 / 진행 막대 / 제목 / "54% · 밑줄 9" (PRD F13)
+function ShelfBook({ book }: { book: ShelfBookData }) {
   const percent = progressPercent(book);
-  const caption = percent !== null ? `${percent}%` : book.status === "done" ? "완독" : "쪽수 입력 전";
+  const progress = percent !== null ? `${percent}%` : book.status === "done" ? "완독" : "쪽수 입력 전";
+  const caption = `${progress} · 밑줄 ${book.noteCount}`;
   const barValue = percent ?? (book.status === "done" ? 100 : 0);
 
   return (

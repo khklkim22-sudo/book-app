@@ -18,6 +18,11 @@ export type MyBook = {
   rating: number | null;
 };
 
+// 서재 목록의 책: 그 책의 기록 수(밑줄·메모 모두)를 함께 가진다 (PRD F13)
+export type ShelfBook = MyBook & {
+  noteCount: number;
+};
+
 export type MyBookDetail = MyBook & {
   publisher: string | null;
   startedAt: string | null;
@@ -61,13 +66,13 @@ export const getMyBook = cache(async (id: string): Promise<MyBookDetail | null> 
   };
 });
 
-// 내 서재의 책 전체(RLS로 내 책만 온다). 최근에 담은 책부터.
+// 내 서재의 책 전체(RLS로 내 책만 온다). 최근에 담은 책부터. 책마다 기록 수도 함께 센다(notes(count))
 // cache: 한 번 화면을 그리는 동안 여러 곳에서 불러도 Supabase에는 한 번만 묻는다
-export const getMyBooks = cache(async (): Promise<MyBook[]> => {
+export const getMyBooks = cache(async (): Promise<ShelfBook[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("user_books")
-    .select("id, title, authors, thumbnail_url, status, current_page, total_pages, finished_at, rating")
+    .select("id, title, authors, thumbnail_url, status, current_page, total_pages, finished_at, rating, notes(count)")
     .order("created_at", { ascending: false });
 
   // 불러오기 실패는 error.tsx(오류 + 다시 시도)가 보여 준다
@@ -86,5 +91,6 @@ export const getMyBooks = cache(async (): Promise<MyBook[]> => {
     totalPages: b.total_pages,
     finishedAt: b.finished_at,
     rating: b.rating,
+    noteCount: b.notes[0]?.count ?? 0,
   }));
 });
