@@ -18,6 +18,9 @@ function monthDays(month: string): { days: string[]; firstWeekday: number } {
   return { days, firstWeekday: new Date(`${month}-01T00:00:00Z`).getUTCDay() };
 }
 
+// 글자를 진하게(text) 쓰는 칸 색: 빈칸과 연한 초록 1·2단계 (PRD F17)
+const DARK_TEXT_COLORS = new Set(["bg-track", "bg-heat-1", "bg-heat-2"]);
+
 const NO_ACTIVITY: DayActivity = { noteCount: 0, finishedCount: 0, stoppedCount: 0 };
 
 /**
@@ -120,8 +123,8 @@ export function MonthCalendar({
               className={[
                 "flex h-9 items-center justify-center rounded-[3px] text-sub outline-offset-1",
                 color,
-                // 칸 색이 있으면 흰 글자 (UI.md 6장)
-                color === "bg-track" ? "text-text" : "text-surface",
+                // 빈칸·연한 칸(기록 1·2개)은 진한 글자, 나머지 색 칸은 흰 글자 (UI.md 6장, PRD F17)
+                DARK_TEXT_COLORS.has(color) ? "text-text" : "text-surface",
                 // 기록표와 같은 표시: 누른 칸은 text 테두리, 오늘 칸은 primary 테두리 (누른 칸이 먼저)
                 isSelected ? "outline-2 outline-text" : cell.isToday ? "outline-2 outline-primary" : "",
                 "focus-visible:outline-2 focus-visible:outline-text",
