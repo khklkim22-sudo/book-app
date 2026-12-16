@@ -167,7 +167,7 @@ Tailwind 테마에 아래 '이름'으로 등록하고, 화면 코드에는 색 �
   - 얻음: 원 accent-bg + 배지 아이콘 accent-text. 둘째 줄 "달성"(sub, primary 굵게, 목표 카드의 "달성"과 같음)
   - 못 얻음: 원 track + lock 아이콘 text-sub. 둘째 줄 진행 "4 / 7일"(sub, text-sub)
   - 이름: 원 아래 간격 8px, sub, text. 둘째 줄과 간격 2px. 한 줄에 들어가게(넘치면 줄바꿈 대신 …)
-  - 누를 수 없음(누르면 반응 없음)
+  - 누를 수 없음(누르면 반응 없음). src/app/stats/stats-badges.tsx
 
 ## 6. 화면 목록
 
