@@ -15,11 +15,14 @@ export type HeatmapCell = {
   isToday: boolean;
 } | null;
 
-/** 칸 색: 하루에 여러 일이면 완독 > 중단 > 기록 순으로 한 색 (UI.md 2·4장 기록표) */
+// 기록 단계 색: 그날 기록 1개·2개·3개·4개 이상 (PRD F17)
+const HEAT_COLORS = ["bg-heat-1", "bg-heat-2", "bg-heat-3", "bg-heat-4"] as const;
+
+/** 칸 색: 하루에 여러 일이면 완독 > 중단 > 기록 단계 순으로 한 색 (UI.md 2·4장 기록표, PRD F17) */
 export function cellColor(cell: NonNullable<HeatmapCell>): string {
   if (cell.finishedCount > 0) return "bg-finish";
   if (cell.stoppedCount > 0) return "bg-stop";
-  if (cell.noteCount > 0) return "bg-progress";
+  if (cell.noteCount > 0) return HEAT_COLORS[Math.min(cell.noteCount, 4) - 1]!;
   return "bg-track";
 }
 
@@ -32,9 +35,8 @@ export function describe(cell: NonNullable<HeatmapCell>): string {
   return `${cell.label} · ${notes}${finished}${stopped}${today}`;
 }
 
-// 안내 한 줄: [칸 색, 이름]
+// 안내 한 줄 뒤쪽: [칸 색, 이름]
 const LEGEND = [
-  ["bg-progress", "기록"],
   ["bg-finish", "완독"],
   ["bg-stop", "중단"],
 ] as const;
@@ -43,7 +45,7 @@ const LEGEND = [
  * 기록표 칸 + 안내 한 줄 + 아래 한 줄 (PRD F5, UI.md 4장)
  * - cells: N열(주) × 7행, 열(주) 순서로 들어 있음. null은 오늘 뒤의 날(그리지 않음)
  * - fluid: 없으면 홈 크기(칸 14px·간격 4px), 있으면 독서 기록표 크기(간격 3px, 칸은 카드 폭에 맞춰 늘고 줄어드는 정사각형. PRD F7)
- * - 칸 색은 완독(파랑) > 중단(주황) > 기록(초록), 아무것도 없으면 회색
+ * - 칸 색은 완독(파랑) > 중단(주황) > 기록(초록 4단계: 그날 기록 수, PRD F17), 아무것도 없으면 회색
  * - 칸을 누르면 아래 줄에 그 날 날짜·기록 수·완독·중단 권수. 같은 칸을 다시 누르면 처음 문구(summary)로
  */
 export function HeatmapGrid({
@@ -104,11 +106,20 @@ export function HeatmapGrid({
   );
 }
 
-/** 안내 한 줄: [progress 칸] 기록 · [finish 칸] 완독 · [stop 칸] 중단. 기록표·달력이 함께 쓴다
+/** 안내 한 줄: 적게 [heat-1~4 칸] 많이 · [finish 칸] 완독 · [stop 칸] 중단 (PRD F17). 기록표·달력이 함께 쓴다
  * 색만으로 뜻을 전하지 않도록 (UI.md 9장). 화면 읽기 기능은 칸 이름으로 알 수 있어 건너뜀 */
 export function HeatmapLegend() {
   return (
     <div aria-hidden className="flex items-center gap-3 text-sub text-text-sub">
+      <span className="flex items-center gap-1">
+        적게
+        <span className="flex gap-0.5">
+          {HEAT_COLORS.map((color) => (
+            <span key={color} className={`size-2 rounded-[3px] ${color}`} />
+          ))}
+        </span>
+        많이
+      </span>
       {LEGEND.map(([color, name]) => (
         <span key={name} className="flex items-center gap-1">
           <span className={`size-2 rounded-[3px] ${color}`} />

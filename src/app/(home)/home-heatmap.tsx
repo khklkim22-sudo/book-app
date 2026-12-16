@@ -10,7 +10,7 @@ import { getFirstSteps } from "./home-data";
 
 const WEEKS = 15;
 
-// 홈 기록표 카드 (PRD F5, UI.md 4·5장): 최근 15주, 기록한 날 progress / 안 한 날 track.
+// 홈 기록표 카드 (PRD F5, UI.md 4·5장): 최근 15주, 기록한 날은 기록 수에 따라 초록 4단계(PRD F17) / 안 한 날 track.
 // 칸 색: 완독 > 중단 > 기록 + 안내 한 줄. 오늘 칸 테두리, 칸을 누르면 아래 줄에 날짜·기록 수·완독 권수. 제목 줄 "자세히 ›"를 누르면 /stats (PRD F7)
 export async function HomeHeatmap() {
   const [{ cells, recordedCount, isNewAccount }, firstSteps] = await Promise.all([

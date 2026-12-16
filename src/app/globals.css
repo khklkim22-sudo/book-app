@@ -27,6 +27,11 @@
   --color-danger: #a32d2d;
   --color-finish: #378add;
   --color-stop: #ef9f27;
+  /* 기록표 점수제 4단계 (3단계 F17): 그날 기록 1·2·3·4개 이상 */
+  --color-heat-1: #9fe1cb;
+  --color-heat-2: #5dcaa5;
+  --color-heat-3: #1d9e75;
+  --color-heat-4: #0f6e56;
 
   /* 감정 칩 색 (2단계 F6, 바탕/글자). 다시 읽기는 track/text-sub */
   --color-chip-empathy-bg: #eeedfe;
