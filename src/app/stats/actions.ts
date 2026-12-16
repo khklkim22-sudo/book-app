@@ -2,6 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 
+import { isMonth } from "@/lib/month";
+import { getMonthlyReview, type MonthlyReview } from "@/lib/monthly-review";
+import { readingDay } from "@/lib/reading-day";
 import { createClient } from "@/lib/supabase/server";
 
 import { checkGoals, type GoalErrors } from "./goal-check";
@@ -39,4 +42,25 @@ export async function saveGoals(monthlyText: string, yearlyText: string): Promis
   revalidatePath("/stats");
   revalidatePath("/");
   return { ok: true };
+}
+
+export type LoadMonthlyReviewResult = { review: MonthlyReview } | { error: string };
+
+// 월간 회고 카드에서 ‹ › 로 다른 달을 볼 때 그 달 회고를 불러온다 (PRD F15). RLS로 내 기록만 읽는다
+export async function loadMonthlyReview(month: string): Promise<LoadMonthlyReviewResult> {
+  // 이번 달(새벽 4시 기준) 뒤의 달은 받지 않는다
+  if (!isMonth(month) || month > readingDay().slice(0, 7)) {
+    return { error: "회고를 불러오지 못했어요" };
+  }
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims?.sub) return { error: "로그인이 필요해요. 다시 로그인해 주세요." };
+
+  try {
+    return { review: await getMonthlyReview(month) };
+  } catch {
+    // 자세한 이유는 getMonthlyReview가 서버 기록에 남긴다
+    return { error: "회고를 불러오지 못했어요" };
+  }
 }

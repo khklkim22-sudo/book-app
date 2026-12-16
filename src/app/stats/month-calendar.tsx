@@ -6,15 +6,9 @@ import { cellColor, describe, HeatmapLegend } from "@/components/heatmap-grid";
 import { Button } from "@/components/ui/button";
 import { formatHomeDate } from "@/lib/day-format";
 import type { DayActivity } from "@/lib/heatmap";
+import { shiftMonth } from "@/lib/month";
 
 const WEEKDAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
-
-// "2026-12"에서 n달 앞뒤로 옮긴 달
-function shiftMonth(month: string, n: number): string {
-  const [y, m] = month.split("-").map(Number);
-  const date = new Date(Date.UTC(y!, m! - 1 + n, 1));
-  return date.toISOString().slice(0, 7);
-}
 
 // "2026-12"의 날짜들("2026-12-01" …)과 1일의 요일(0 = 일요일)
 function monthDays(month: string): { days: string[]; firstWeekday: number } {
