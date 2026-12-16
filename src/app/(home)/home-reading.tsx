@@ -43,8 +43,9 @@ export async function HomeReading() {
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-subtitle">읽는 중</h2>
-      <Link href={`/books/${book.id}`} className="rounded-lg active:opacity-80">
-        <Card className="flex gap-4">
+      <Card className="flex flex-col gap-3">
+        {/* 버튼 위 부분을 누르면 책 상세. 누르는 동안 track 배경 (PRD F14, UI.md 4장) */}
+        <Link href={`/books/${book.id}`} className="-m-2 flex gap-4 rounded-lg p-2 active:bg-track">
           <BookCover src={book.thumbnailUrl} title={book.title} width={52} height={74} className="h-18.5 w-13" />
           <div className="flex min-w-0 flex-1 flex-col justify-center gap-2">
             <div className="flex flex-col gap-1">
@@ -54,8 +55,18 @@ export async function HomeReading() {
             <ProgressBar value={percent ?? 0} label={`${book.title} 진행률`} />
             <p className="text-sub text-text-sub">{caption}</p>
           </div>
-        </Card>
-      </Link>
+        </Link>
+        {/* 홈에서 바로 이 책의 기록 추가 (PRD F14). 주 버튼 1개 규칙 때문에 보조 버튼,
+            첫 걸음 카드가 보이는 동안에는 거기에 [기록 추가]가 있으므로 숨긴다 (PRD F11) */}
+        {!firstSteps.show && (
+          <Link
+            href={`/notes/new?book=${book.id}`}
+            className={`w-full ${buttonVariants({ variant: "secondary" })}`}
+          >
+            밑줄·메모 추가
+          </Link>
+        )}
+      </Card>
       {readingCount >= 2 && (
         <Link
           href="/library"
@@ -74,13 +85,17 @@ export function HomeReadingSkeleton() {
     <section className="flex flex-col gap-3">
       <h2 className="text-subtitle">읽는 중</h2>
       <LoadingState>
-        <Card className="flex gap-4">
-          <Skeleton className="h-18.5 w-13 rounded-none" />
-          <div className="flex flex-1 flex-col justify-center gap-2">
-            <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-4 w-28" />
-            <Skeleton className="h-1.5 w-full" />
+        <Card className="flex flex-col gap-3">
+          <div className="flex gap-4">
+            <Skeleton className="h-18.5 w-13 rounded-none" />
+            <div className="flex flex-1 flex-col justify-center gap-2">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-1.5 w-full" />
+            </div>
           </div>
+          {/* [밑줄·메모 추가] 버튼 자리 (PRD F14) */}
+          <Skeleton className="h-12 w-full" />
         </Card>
       </LoadingState>
     </section>
