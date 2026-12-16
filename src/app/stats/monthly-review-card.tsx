@@ -21,7 +21,7 @@ const MAX_COVERS = 5;
  * 독서 기록표 맨 아래 월간 회고 카드 (PRD F15, UI.md 6장): accent-bg 바탕
  * - 처음엔 이번 달(지금까지). ‹ › 로 달 이동, 범위는 달력과 같다(firstMonth ~ 이번 달)
  * - 다른 달은 그때 서버에서 불러오고, 한 번 본 달은 다시 불러오지 않는다
- * - 숫자 3칸 → 가장 많이 기록한 책 → 많이 붙인 감정 칩 → 완독 표지. 지난달 비교 문구·경고색 없음
+ * - 숫자 3칸 → 가장 많이 기록한 책 → 많이 붙인 감정 칩 → 완독 표지 → [AI와 돌아보기]. 지난달 비교 문구·경고색 없음
  */
 export function MonthlyReviewCard({
   today,
@@ -199,6 +199,14 @@ function ReviewBody({ review, monthLabel }: { review: MonthlyReview; monthLabel:
           </div>
         </div>
       )}
+
+      {/* AI 대화를 열고 입력창에 질문만 채워 둔다. 보내기 전에는 하루 5회 횟수가 줄지 않는다 (PRD F15 Q23) */}
+      <Link
+        href={`/chat?q=${encodeURIComponent(`${monthLabel} 내 기록을 돌아봐 줘`)}`}
+        className={`w-full ${buttonVariants({ variant: "secondary" })}`}
+      >
+        AI와 돌아보기
+      </Link>
     </>
   );
 }

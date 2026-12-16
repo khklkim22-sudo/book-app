@@ -13,11 +13,12 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { formatMonthDay } from "@/app/library/book-info";
 import { callAction } from "@/lib/call-action";
 import type { ChatTurn } from "@/lib/ai-chat";
+import { AI_CHAT_MAX_QUESTION } from "@/lib/ai-chat-limit";
 import { EMOTIONS } from "@/lib/emotions";
 
 import { askAiChat, type EvidenceCard } from "./actions";
 
-const MAX_QUESTION = 500;
+const MAX_QUESTION = AI_CHAT_MAX_QUESTION;
 // 근거 카드는 처음에 2개만, 나머지는 "더 보기" (PRD F9)
 const FIRST_EVIDENCE = 2;
 // 대화 시작 전 추천 질문 칩 (PRD F9)
@@ -36,18 +37,21 @@ export function ChatRoom({
   memoCount,
   hasNotes,
   initialRemaining,
+  initialQuestion = "",
 }: {
   quoteCount: number;
   memoCount: number;
   hasNotes: boolean;
   initialRemaining: number;
+  /** 입력창에 미리 채워 둘 질문(회고 카드 [AI와 돌아보기]). 채우기만 하고 보내지 않는다 */
+  initialQuestion?: string;
 }) {
   const [remaining, setRemaining] = useState(initialRemaining);
   const [messages, setMessages] = useState<Message[]>([]);
   // 답을 기다리는 질문(실패하면 이유를 함께 담아 [다시 시도]를 보여 줌)
   const [pending, setPending] = useState<Pending | null>(null);
   const [sending, setSending] = useState(false);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(initialQuestion);
   const nextId = useRef(1);
   const bottomRef = useRef<HTMLDivElement>(null);
 

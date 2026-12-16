@@ -1,14 +1,13 @@
 "use server";
 
-import { AI_CHAT_DAILY_LIMIT } from "@/lib/ai-chat-limit";
+import { AI_CHAT_DAILY_LIMIT, AI_CHAT_MAX_QUESTION } from "@/lib/ai-chat-limit";
 import { askClaude, type ChatRecord, type ChatTurn } from "@/lib/ai-chat";
 import { normalizeEmotions, type Emotion } from "@/lib/emotions";
 import { readingDay } from "@/lib/reading-day";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-// 질문 최대 글자 수 (PRD F9 입력창 최대 500자)
-const MAX_QUESTION = 500;
+const MAX_QUESTION = AI_CHAT_MAX_QUESTION;
 // Claude에 보내는 기록 수: 최근 순 최대 300개 (PRD F9)
 const MAX_RECORDS = 300;
 // 앞 대화는 최근 것만 보낸다(질문·답 10쌍). 너무 길어지지 않게
