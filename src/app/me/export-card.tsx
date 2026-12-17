@@ -7,15 +7,8 @@ import { toast } from "sonner";
 
 import { Card } from "@/components/card";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { DOWNLOAD_FAIL_MESSAGE, downloadFile } from "@/lib/download-file";
 import type { ExportFormat } from "@/lib/export-notes";
-
-const FAIL_MESSAGE = "파일을 만들지 못했어요. 다시 시도해 주세요.";
-
-// 서버(/export)가 보내 준 이름. 없으면 기본 이름
-function fileNameFrom(res: Response, format: ExportFormat): string {
-  const match = /filename\*=UTF-8''([^;]+)/.exec(res.headers.get("Content-Disposition") ?? "");
-  return match ? decodeURIComponent(match[1]) : `독서기록.${format}`;
-}
 
 // 내 정보 ③ 기록 내보내기 카드 (PRD F12, UI.md 6장 '내 정보(2단계 F12)').
 // 버튼을 누르면 서버에서 파일을 받아 내려받는다. 처리 중엔 누른 버튼에 로딩 표시, 실패하면 토스트.
@@ -26,22 +19,10 @@ export function ExportCard({ hasNotes }: { hasNotes: boolean }) {
   async function download(format: ExportFormat) {
     setBusy(format);
     try {
-      const res = await fetch(`/export?format=${format}`, { cache: "no-store" });
-      // 로그인이 풀려 /login으로 넘어간 경우도 실패로 본다
-      if (!res.ok || res.redirected) throw new Error(`내보내기 응답 ${res.status}`);
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileNameFrom(res, format);
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      // 휴대폰이 파일을 다 받을 시간을 준 뒤 정리
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      await downloadFile(`/export?format=${format}`, `독서기록.${format}`);
     } catch (e) {
       console.error("기록 내보내기 실패", e);
-      toast.error(FAIL_MESSAGE);
+      toast.error(DOWNLOAD_FAIL_MESSAGE);
     } finally {
       setBusy(null);
     }

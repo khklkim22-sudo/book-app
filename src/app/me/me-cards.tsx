@@ -7,6 +7,7 @@ import { PHOTO_EXTRACT_DAILY_LIMIT } from "@/lib/photo-extract-limit";
 import { readingDay } from "@/lib/reading-day";
 import { createClient } from "@/lib/supabase/server";
 
+import { BackupCard } from "./backup-card";
 import { ExportCard } from "./export-card";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -19,7 +20,7 @@ function daysTogether(createdAt: string | null | undefined): number {
   return Math.max(1, Math.round((today - start) / DAY_MS) + 1);
 }
 
-// 내 정보(/me) 2단계 F12: ① 나의 독서 카드 ② 오늘의 AI 사용량 카드 ③ 기록 내보내기 카드 (UI.md 6장 '내 정보(2단계 F12)')
+// 내 정보(/me) 2단계 F12: ① 나의 독서 카드 ② 오늘의 AI 사용량 카드 ③ 기록 내보내기 카드 ③-2 백업·되살리기 카드(F21) (UI.md 6장 '내 정보(2단계 F12)')
 // 모두 내 데이터만 읽는다(RLS). 불러오기 실패는 error.tsx(오류 + 다시 시도)가 보여 준다
 export async function MeCards() {
   const supabase = await createClient();
@@ -79,6 +80,7 @@ export async function MeCards() {
       </Card>
 
       <ExportCard hasNotes={(notes.count ?? 0) > 0} />
+      <BackupCard hasBooks={(books.count ?? 0) > 0} />
     </>
   );
 }
