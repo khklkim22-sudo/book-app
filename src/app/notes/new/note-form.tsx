@@ -222,9 +222,9 @@ export function NoteForm({
           }}
           // 둘 다 비었을 때 안내 문구는 밑줄 문장 아래에 한 번만 보이고, 테두리는 두 칸 모두 빨갛게
           aria-invalid={errors.content ? true : undefined}
+          // 감정 고르기(F6)는 내 생각 박스 안 아래쪽 줄에: 생각을 적고 바로 아래에서 고른다
+          footer={<EmotionChipPicker value={emotions} onChange={setEmotions} disabled={saving} />}
         />
-
-        <EmotionChipPicker value={emotions} onChange={setEmotions} disabled={saving} />
       </form>
 
       {edit && edit.quote?.trim() && (

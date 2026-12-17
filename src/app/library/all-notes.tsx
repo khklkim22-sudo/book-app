@@ -8,6 +8,7 @@ import { chipToggleClass } from "@/components/chip-toggle-class";
 import { NoteCard } from "@/components/note-card";
 import { EmptyState, LoadingState, Skeleton } from "@/components/screen-states";
 import { buttonVariants } from "@/components/ui/button";
+import { EmotionIcon } from "@/components/emotion-icon";
 import { EMOTIONS, type Emotion } from "@/lib/emotions";
 
 import { getMyBooks } from "./my-books";
@@ -170,6 +171,7 @@ function NoteChipFilter({ query, chip }: { query: string; chip: Emotion | null }
             className={chipToggleClass(active)}
             scroll={false}
           >
+            <EmotionIcon emotion={e.key} className="size-4" />
             {e.label}
           </Link>
         );

@@ -14,6 +14,7 @@ import { formatMonthDay } from "@/app/library/book-info";
 import { callAction } from "@/lib/call-action";
 import type { ChatTurn } from "@/lib/ai-chat";
 import { AI_CHAT_MAX_QUESTION } from "@/lib/ai-chat-limit";
+import { EmotionIcon } from "@/components/emotion-icon";
 import { EMOTIONS } from "@/lib/emotions";
 
 import { askAiChat, type EvidenceCard } from "./actions";
@@ -285,8 +286,9 @@ function EvidenceCardView({ card }: { card: EvidenceCard }) {
           {EMOTIONS.filter((e) => card.emotions.includes(e.key)).map((e) => (
             <span
               key={e.key}
-              className={`inline-flex h-6 shrink-0 items-center rounded-full px-2 text-sub whitespace-nowrap ${e.className}`}
+              className={`inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2 text-sub whitespace-nowrap ${e.className}`}
             >
+              <EmotionIcon emotion={e.key} className="size-3" />
               {e.label}
             </span>
           ))}

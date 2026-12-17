@@ -9,6 +9,7 @@ import { LoadingState, Skeleton } from "@/components/screen-states";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { formatMonthDay } from "@/app/library/book-info";
 import { callAction } from "@/lib/call-action";
+import { EmotionIcon } from "@/components/emotion-icon";
 import { EMOTIONS } from "@/lib/emotions";
 import { shiftMonth } from "@/lib/month";
 import type { MonthlyReview } from "@/lib/monthly-review";
@@ -171,8 +172,9 @@ function ReviewBody({ review, monthLabel }: { review: MonthlyReview; monthLabel:
               return (
                 <span
                   key={key}
-                  className={`inline-flex h-6 shrink-0 items-center rounded-full bg-surface px-2 text-sub whitespace-nowrap ${emotion.textClassName}`}
+                  className={`inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-surface px-2 text-sub whitespace-nowrap ${emotion.textClassName}`}
                 >
+                  <EmotionIcon emotion={emotion.key} className="size-3" />
                   {emotion.label} {count}
                 </span>
               );

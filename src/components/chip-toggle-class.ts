@@ -5,7 +5,7 @@ import { cn } from "cn";
 // 서버 화면(서재 '기록' 쪽)에서도 부르므로 "use client" 파일이 아닌 여기에 둔다
 export function chipToggleClass(active: boolean) {
   return cn(
-    "inline-flex h-11 shrink-0 items-center rounded-full border px-4 text-body whitespace-nowrap transition-colors disabled:opacity-50",
+    "inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-body whitespace-nowrap transition-colors disabled:opacity-50",
     active
       ? "border-primary bg-primary font-bold text-surface active:bg-primary/80"
       : "border-border bg-surface text-text active:bg-track"

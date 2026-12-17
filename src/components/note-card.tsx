@@ -3,6 +3,7 @@ import Link from "next/link"
 import { Card } from "@/components/card"
 
 import { formatMonthDay } from "@/app/library/book-info"
+import { EmotionIcon } from "@/components/emotion-icon"
 import { EMOTIONS, type Emotion } from "@/lib/emotions"
 
 export type NoteCardData = {
@@ -60,8 +61,9 @@ function NoteCard({
           {EMOTIONS.filter((e) => note.emotions.includes(e.key)).map((e) => (
             <span
               key={e.key}
-              className={`inline-flex h-6 shrink-0 items-center rounded-full px-2 text-sub whitespace-nowrap ${e.className}`}
+              className={`inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2 text-sub whitespace-nowrap ${e.className}`}
             >
+              <EmotionIcon emotion={e.key} className="size-3" />
               {e.label}
             </span>
           ))}
