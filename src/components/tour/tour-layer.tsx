@@ -1,11 +1,16 @@
 "use client";
 
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { PointerIcon } from "lucide-react";
+import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
+import { callAction } from "@/lib/call-action";
+
+import { finishTour } from "./actions";
 import { advanceTour, dismissTour, useTourStep } from "./tour-store";
-import { TOUR_STEPS, TOUR_TOTAL, type TourStepDef } from "./tour-steps";
+import { TOUR_END, TOUR_STEPS, TOUR_TOTAL, type TourStepDef } from "./tour-steps";
 
 // 따라 하기 층 (PRD F20, UI.md 5장 '따라 하기'): 화면 전체를 어둡게 덮고 지금 누를 곳만 밝게 뚫는다.
 // 손가락이 그곳으로 움직여 누르는 동작을 되풀이하고, 말풍선으로 할 일을 알려 준다. 오른쪽 위에 [건너뛰기].
@@ -28,8 +33,31 @@ function CurrentTourLayer() {
     if (step !== null && def?.nextOnPath === pathname) advanceTour(step, step + 1);
   }, [step, def, pathname]);
 
-  if (step === null || !def || def.path !== pathname) return null;
+  // 끝 말풍선: 저장 뒤 열리는 화면에서 보인다(기록 추가 화면이 바뀌기 전에 잠깐 겹쳐 보이지 않게)
+  if (step === TOUR_END) return pathname === "/notes/new" ? null : <TourEndView />;
+  if (step === null || !def || !matchesPath(def.path, pathname)) return null;
   return <TourStepView key={step} step={step} def={def} />;
+}
+
+function matchesPath(path: TourStepDef["path"], pathname: string) {
+  return Array.isArray(path) ? path.includes(pathname) : path === pathname;
+}
+
+// 끝내기·건너뛰기: 따라 하기를 바로 닫고, 끝낸 시각을 저장한다(profiles.tour_done_at).
+// 저장에 실패하면 알림만 띄운다(다음에 홈에 오면 다시 시작될 수 있음, PRD F20 상태)
+async function saveTourDone(): Promise<boolean> {
+  dismissTour();
+  lastFinger = null;
+  const result = await callAction(finishTour());
+  if ("error" in result) {
+    toast.error("잠시 후 다시 시도해 주세요");
+    return false;
+  }
+  return true;
+}
+
+function skipTour() {
+  void saveTourDone();
 }
 
 type Rect = { top: number; left: number; width: number; height: number; radius: number };
@@ -54,12 +82,57 @@ function TourStepView({ step, def }: { step: number; def: TourStepDef }) {
     return () => window.clearInterval(id);
   }, [step, def]);
 
+  // [다음] 버튼이 있는 단계(5단계 밑줄 문장): 입력 칸에 글자가 있는지 지켜보고,
+  // 한 글자 이상 쓴 뒤 칸 밖을 누르면(칸에서 벗어나면) 다음 단계로
+  const [hasText, setHasText] = useState(false);
+  useEffect(() => {
+    if (!def.nextButton) return;
+    const selector = `[data-tour="${def.target}"]`;
+    const valueOf = (target: EventTarget | null) =>
+      target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement
+        ? target.matches(selector)
+          ? target.value.trim()
+          : null
+        : null;
+    function onInput(e: Event) {
+      const value = valueOf(e.target);
+      if (value !== null) setHasText(value.length > 0);
+    }
+    function onLeave(e: Event) {
+      if (valueOf(e.target)) advanceTour(step, step + 1);
+    }
+    document.addEventListener("input", onInput);
+    document.addEventListener("focusout", onLeave);
+    return () => {
+      document.removeEventListener("input", onInput);
+      document.removeEventListener("focusout", onLeave);
+    };
+  }, [step, def]);
+
   // 밝게 뚫을 곳이 아직 없으면(불러오는 중) 가림 없이 기다린다
   if (!rect) return null;
-  return <TourOverlay step={step} text={def.text} rect={rect} />;
+  return (
+    <TourOverlay
+      step={step}
+      text={def.text}
+      rect={rect}
+      next={def.nextButton ? { enabled: hasText, onClick: () => advanceTour(step, step + 1) } : undefined}
+    />
+  );
 }
 
-function TourOverlay({ step, text, rect }: { step: number; text: string; rect: Rect }) {
+function TourOverlay({
+  step,
+  text,
+  rect,
+  next,
+}: {
+  step: number;
+  text: string;
+  rect: Rect;
+  /** 말풍선 오른쪽 아래 [다음] (5단계만) */
+  next?: { enabled: boolean; onClick: () => void };
+}) {
   const bubbleRef = useRef<HTMLDivElement>(null);
   const [bubbleHeight, setBubbleHeight] = useState(0);
   const [nudging, setNudging] = useState(false);
@@ -145,7 +218,7 @@ function TourOverlay({ step, text, rect }: { step: number; text: string; rect: R
         <div className="flex justify-end pt-3">
           <button
             type="button"
-            onClick={dismissTour}
+            onClick={skipTour}
             className="pointer-events-auto h-11 px-2 text-sub text-surface"
           >
             건너뛰기
@@ -162,6 +235,54 @@ function TourOverlay({ step, text, rect }: { step: number; text: string; rect: R
             {step} / {TOUR_TOTAL}
           </p>
           <p className="text-body text-text">{text}</p>
+          {next && (
+            <Button
+              type="button"
+              variant="text"
+              size="text"
+              className="-mr-2 self-end font-bold text-primary"
+              disabled={!next.enabled}
+              onClick={next.onClick}
+            >
+              다음
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 끝 말풍선 (UI.md 5장 '따라 하기' 끝 말풍선): 뚫린 곳 없이 가림 + 화면 가운데 말풍선.
+// [시작하기]를 누르면 끝낸 시각을 저장하고 홈으로 간다. 저장에 실패하면 닫고 알림만(지금 화면 그대로)
+function TourEndView() {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+
+  async function start() {
+    setPending(true);
+    if (await saveTourDone()) router.push("/");
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center"
+      style={{ background: "color-mix(in srgb, var(--color-text) 40%, transparent)" }}
+    >
+      <div className="mx-auto w-full max-w-app px-5">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tour-end-title"
+          className="flex flex-col gap-1 rounded-lg bg-surface p-4"
+        >
+          <h2 id="tour-end-title" className="text-subtitle text-text">
+            첫 기록을 남겼어요!
+          </h2>
+          <p className="text-body text-text-sub">매일 한 줄씩 쌓아 보세요.</p>
+          <Button type="button" className="mt-3 w-full" loading={pending} onClick={start}>
+            시작하기
+          </Button>
         </div>
       </div>
     </div>

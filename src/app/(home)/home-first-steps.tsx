@@ -15,13 +15,13 @@ import { getFirstSteps, getTourDone } from "./home-data";
 export async function HomeFirstSteps() {
   const { hasBook, hasNote, show } = await getFirstSteps();
   if (!show) return null;
-  // 따라 하기(PRD F20): 끝내거나 건너뛴 적이 없으면 자동으로 시작. 책이 없으면 1단계부터
-  // (책은 있고 기록이 없으면 4단계부터 — F20 체크리스트 3번에서 4단계를 만들면 켠다)
+  // 따라 하기(PRD F20): 끝내거나 건너뛴 적이 없으면 자동으로 시작. 책이 없으면 1단계부터,
+  // 책은 있고 기록이 없으면 4단계(하단 탭 (+))부터
   const tourDone = await getTourDone();
 
   return (
     <Card className="flex flex-col gap-3">
-      {!tourDone && !hasBook && <TourAutoStart step={1} />}
+      {!tourDone && <TourAutoStart step={hasBook ? 4 : 1} />}
       <div className="flex flex-col gap-1">
         <h2 className="text-subtitle">시작해 볼까요?</h2>
         <p className="text-body text-text-sub">책 한 권을 담고 밑줄 한 줄을 남겨 보세요.</p>

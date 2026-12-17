@@ -29,6 +29,8 @@ import { PhotoSection, usePhotoExtract } from "./photo-section";
 import { useCancel } from "./use-cancel";
 import { callAction } from "@/lib/call-action";
 import { normalizeEmotions, type Emotion } from "@/lib/emotions";
+import { TOUR_END, TOUR_QUOTE_PLACEHOLDER } from "@/components/tour/tour-steps";
+import { advanceTour, useTourStep } from "@/components/tour/tour-store";
 
 type Mode = "photo" | "manual";
 
@@ -78,6 +80,8 @@ export function NoteForm({
   const [emotions, setEmotions] = useState<Emotion[]>(normalizeEmotions(edit?.emotions));
   const [errors, setErrors] = useState<NoteErrors>({});
   const [saving, setSaving] = useState(false);
+  // 따라 하기(PRD F20) 5단계면 밑줄 문장 칸에 흐린 예시 글자
+  const tourStep = useTourStep();
   const cancel = useCancel(edit ? edit.returnHref : initialBookId ? `/books/${initialBookId}` : "/");
   // 사진에서 쪽 번호를 읽으면 페이지 칸에 미리 채운다(고칠 수 있음, PRD Q9)
   const photo = usePhotoExtract((p) => {
@@ -125,6 +129,8 @@ export function NoteForm({
       return;
     }
     toast.success(edit ? "기록을 수정했어요" : "기록을 저장했어요");
+    // 따라 하기 6단계(PRD F20): 저장되면 끝 말풍선으로(옮겨 간 책 상세 화면에서 보인다)
+    if (!edit) advanceTour(6, TOUR_END);
     // replace: 돌아간 화면에서 뒤로가기를 눌러도 다 쓴 입력 화면으로 돌아오지 않게
     // 저장 중 표시(saving)는 그대로 둬서 화면이 바뀌기 전에 두 번 저장되지 않게 한다
     router.replace(edit ? edit.returnHref : `/books/${book.id}`);
@@ -181,7 +187,8 @@ export function NoteForm({
         ) : (
           <TextAreaField
             label="밑줄 문장"
-            placeholder="마음에 남은 문장을 옮겨 적어 주세요"
+            placeholder={!edit && tourStep === 5 ? TOUR_QUOTE_PLACEHOLDER : "마음에 남은 문장을 옮겨 적어 주세요"}
+            data-tour="quote-input"
             value={quote}
             onChange={(e) => {
               setQuote(e.target.value);
@@ -235,7 +242,7 @@ export function NoteForm({
 
       {edit && <DeleteNoteButton noteId={edit.noteId} returnHref={edit.returnHref} disabled={saving} />}
 
-      <FixedBottomButton type="submit" form="note-form" loading={saving} disabled={photo.busy}>
+      <FixedBottomButton type="submit" form="note-form" loading={saving} disabled={photo.busy} data-tour="save-note">
         기록 저장
       </FixedBottomButton>
     </>

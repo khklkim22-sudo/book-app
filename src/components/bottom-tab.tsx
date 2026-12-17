@@ -63,7 +63,11 @@ function BottomTabView({ pathname }: { pathname: string | null }) {
                 )}
               >
                 {center ? (
-                  <span className="flex size-12 -translate-y-1.5 items-center justify-center rounded-full bg-primary text-surface active:bg-primary/80">
+                  // data-tour: 따라 하기 4단계가 가리키는 (+) 버튼 (PRD F20)
+                  <span
+                    data-tour="add-note"
+                    className="flex size-12 -translate-y-1.5 items-center justify-center rounded-full bg-primary text-surface active:bg-primary/80"
+                  >
                     <Icon className="size-6" aria-hidden />
                   </span>
                 ) : (
