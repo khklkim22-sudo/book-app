@@ -9,12 +9,15 @@ import type { BookSearchResult } from "@/lib/kakao-books";
 
 import { addBookToLibrary } from "./actions";
 import { callAction } from "@/lib/call-action";
-import { advanceTour } from "@/components/tour/tour-store";
+import { advanceTour, useTourStep } from "@/components/tour/tour-store";
 
 // 검색 결과 한 줄: 표지 52×74 / 제목 / 저자 · 출판사 / [담기] 또는 "서재에 있음"
 export function BookResultItem({ book, inLibrary }: { book: BookSearchResult; inLibrary: boolean }) {
   const [added, setAdded] = useState(inLibrary);
   const [pending, startTransition] = useTransition();
+  // 따라 하기 3단계(PRD F20)에서는 이미 서재에 있는 책에도 [담기]를 보여 준다(눌러도 담기지 않고 다음 단계로).
+  // 다시 보기로 가진 책을 검색해도 누를 곳이 있게
+  const tourStep = useTourStep();
 
   const meta = [book.authors.join(", "), book.publisher].filter(Boolean).join(" · ");
 
@@ -26,8 +29,9 @@ export function BookResultItem({ book, inLibrary }: { book: BookSearchResult; in
         return;
       }
       setAdded(true);
-      // 따라 하기 3단계(PRD F20): 어떤 책이든 담으면(이미 있던 책이어도) 다음 단계로
-      advanceTour(3, 4);
+      // 따라 하기 3단계(PRD F20): 어떤 책이든 담으면(이미 있던 책이어도) 다음 단계로.
+      // 그 책을 기억해 두고 4단계 (+)가 기록 추가에서 그 책을 골라 둔다
+      advanceTour(3, 4, result.bookId);
       if (result.status === "added") toast.success("서재에 담았어요");
       else toast("이미 서재에 있는 책이에요");
     });
@@ -40,7 +44,7 @@ export function BookResultItem({ book, inLibrary }: { book: BookSearchResult; in
         <p className="line-clamp-2 text-body font-bold">{book.title}</p>
         {meta && <p className="line-clamp-1 text-sub text-text-sub">{meta}</p>}
       </div>
-      {added ? (
+      {added && tourStep !== 3 ? (
         <span className="shrink-0 rounded-lg bg-accent-bg px-2 py-1 text-sub text-accent-text">서재에 있음</span>
       ) : (
         <Button

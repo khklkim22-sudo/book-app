@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation"
 import { BookOpenIcon, HouseIcon, MessageCircleIcon, PlusIcon, UserIcon } from "lucide-react"
 import { cn } from "cn"
 
+import { useTourBookId } from "@/components/tour/tour-store"
+
 const TABS = [
   {
     href: "/",
@@ -44,6 +46,8 @@ function CurrentBottomTab() {
 }
 
 function BottomTabView({ pathname }: { pathname: string | null }) {
+  // 따라 하기 4단계(PRD F20): (+)를 누르면 3단계에서 담은 책이 골라진 채로 기록 추가
+  const tourBookId = useTourBookId()
   return (
     <nav
       aria-label="주요 메뉴"
@@ -55,7 +59,7 @@ function BottomTabView({ pathname }: { pathname: string | null }) {
           return (
             <li key={href}>
               <Link
-                href={href}
+                href={center && tourBookId ? `${href}?book=${tourBookId}` : href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex h-full flex-col items-center justify-start gap-1 pt-2 text-sub",

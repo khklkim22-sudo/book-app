@@ -6,7 +6,18 @@ import { cn } from "cn";
 // UI.md 5장 목록 줄(2단계 F12): 높이 52px, 왼쪽 이름(body), 오른쪽 값(sub, text-sub) 또는 ›.
 // href가 있으면 누를 수 있는 줄(누르는 동안 track 배경), 없으면 값만 보이는 줄.
 // 줄 사이 선은 감싸는 ListRows가 그린다
-export function ListRow({ label, value, href }: { label: string; value?: string; href?: string }) {
+// onClick: 앱 안 화면으로 옮기기 직전에 할 일(예: 따라 하기 다시 시작)
+export function ListRow({
+  label,
+  value,
+  href,
+  onClick,
+}: {
+  label: string;
+  value?: string;
+  href?: string;
+  onClick?: () => void;
+}) {
   const rowClass = "flex h-13 items-center justify-between gap-3 px-4";
   if (!href) {
     return (
@@ -25,7 +36,7 @@ export function ListRow({ label, value, href }: { label: string; value?: string;
   const pressClass = cn(rowClass, "transition-colors active:bg-track");
   // 메일 앱 등 앱 밖으로 나가는 주소는 a, 앱 안 화면은 Link
   return href.startsWith("/") ? (
-    <Link href={href} className={pressClass}>
+    <Link href={href} className={pressClass} onClick={onClick}>
       {content}
     </Link>
   ) : (
