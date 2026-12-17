@@ -8,12 +8,12 @@ import { Button } from "@/components/ui/button";
 import { deleteAccount } from "./actions";
 import { callAction } from "@/lib/call-action";
 
-// UI.md 6장 계정 삭제(danger) → 확인창(취소 / 삭제)
+// UI.md 6장 계정 삭제(테두리 보조 버튼 + danger 글자) → 확인창(취소 / 삭제)
 export function DeleteAccountButton() {
   return (
     <ConfirmDialog
       trigger={
-        <Button variant="danger" size="text">
+        <Button variant="danger-outline" className="w-full">
           계정 삭제
         </Button>
       }

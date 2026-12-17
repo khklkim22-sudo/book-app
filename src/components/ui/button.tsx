@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { Loader2Icon } from "lucide-react"
 
 // UI.md 5장 버튼
-// variant: primary(주 버튼) · secondary(보조) · text(텍스트) · danger(위험, 글자만) · danger-solid(확인창 확인)
+// variant: primary(주 버튼) · secondary(보조) · text(텍스트) · danger(위험, 글자만) · danger-outline(위험, 보조 버튼 테두리 + danger 글자, 내 정보 기록 초기화·계정 삭제) · danger-solid(확인창 확인)
 // size: default(48px) · lg(52px, 하단 고정 버튼) · text(텍스트 버튼, 누르는 영역 44px) · icon(아이콘만 44×44, 바코드 스캔·보내기만, aria-label 필수)
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent text-body font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -15,6 +15,7 @@ const buttonVariants = cva(
         secondary: "border-border bg-surface text-text hover:bg-bg active:bg-track",
         text: "bg-transparent text-text hover:bg-track/60 active:bg-track",
         danger: "bg-transparent text-danger hover:bg-danger/5 active:bg-danger/10",
+        "danger-outline": "border-border bg-surface text-danger hover:bg-danger/5 active:bg-danger/10",
         "danger-solid": "bg-danger text-surface hover:bg-danger/90 active:bg-danger/80",
       },
       size: {

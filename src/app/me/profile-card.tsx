@@ -2,7 +2,10 @@ import { Card } from "@/components/card";
 import { LoadingState, Skeleton } from "@/components/screen-states";
 import { createClient } from "@/lib/supabase/server";
 
-// UI.md 6장 내 정보: 프로필 카드(원형 이니셜 / 닉네임 / 이메일)
+import { signOut } from "./actions";
+import { LogoutButton } from "./logout-button";
+
+// UI.md 6장 내 정보: 프로필 카드(원형 이니셜 / 닉네임 / 이메일 / 오른쪽 끝 로그아웃)
 export async function ProfileCard() {
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
@@ -28,10 +31,13 @@ export async function ProfileCard() {
       >
         {nickname.charAt(0)}
       </div>
-      <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="truncate text-body font-bold">{nickname}</p>
         {email && <p className="truncate text-sub text-text-sub">{email}</p>}
       </div>
+      <form action={signOut} className="shrink-0">
+        <LogoutButton />
+      </form>
     </Card>
   );
 }

@@ -34,3 +34,21 @@ export async function deleteAccount(): Promise<{ error: string } | undefined> {
   await supabase.auth.signOut({ scope: "local" });
   redirect("/login");
 }
+
+// 기록 초기화(PRD F22): 계정은 두고 내 서재의 책을 모두 지운다.
+// 책을 지우면 ON DELETE CASCADE로 그 책의 기록(notes)도 함께 지워진다 → 기록표·연속 기록·배지·회고도 처음부터.
+// 목표·오늘의 AI 사용 횟수·따라 하기 상태(profiles, *_usage)는 그대로 둔다
+export async function resetRecords(): Promise<{ error: string } | { ok: true }> {
+  const supabase = await createClient();
+  // 브라우저가 보낸 값이 아니라, 서버가 로그인 쿠키에서 직접 확인한 본인 id만 쓴다(RLS도 본인 행만 허용)
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  if (!userId) return { error: "로그인이 필요해요. 다시 로그인해 주세요." };
+
+  const { error } = await supabase.from("user_books").delete().eq("user_id", userId);
+  if (error) {
+    console.error("기록 초기화 실패", error.message, error.code, error.details);
+    return { error: "초기화하지 못했어요. 다시 시도해 주세요." };
+  }
+  return { ok: true };
+}
