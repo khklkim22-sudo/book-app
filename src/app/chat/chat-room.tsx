@@ -24,8 +24,13 @@ import { askAiChat, type EvidenceCard } from "./actions";
 const MAX_QUESTION = AI_CHAT_MAX_QUESTION;
 // 근거 카드는 처음에 2개만, 나머지는 "더 보기" (PRD F9)
 const FIRST_EVIDENCE = 2;
-// 대화 시작 전 추천 질문 칩 (PRD F9)
+// 대화 시작 전 추천 질문 칩: 전체 책 (PRD F9), 책을 골랐을 때 (PRD F23)
 const SUGGESTED_QUESTIONS = ["이번 달 내 키워드는?", "두 책의 공통점 찾기", "요즘 자주 떠올린 생각은?"];
+const BOOK_SUGGESTED_QUESTIONS = [
+  "이 책에서 내가 밑줄 친 핵심은?",
+  "읽으며 내 생각은 어떻게 바뀌었나?",
+  "책 소개와 내 기록을 연결해 줘",
+];
 
 type Message =
   | { id: number; role: "user"; text: string }
@@ -86,7 +91,7 @@ export function ChatRoom({
     setPending({ question: q });
     setInput("");
 
-    const result = await callAction(askAiChat(q, history));
+    const result = await callAction(askAiChat(q, history, bookId));
     setSending(false);
 
     if ("error" in result) {
@@ -189,7 +194,7 @@ export function ChatRoom({
               {/* 추천 질문 칩: 누르면 바로 보낸다. 횟수를 다 썼으면 보낼 수 없으니 숨김 */}
               {canType && (
                 <div className="flex flex-wrap gap-2">
-                  {SUGGESTED_QUESTIONS.map((q) => (
+                  {(book ? BOOK_SUGGESTED_QUESTIONS : SUGGESTED_QUESTIONS).map((q) => (
                     <button key={q} type="button" className={chipToggleClass(false)} onClick={() => send(q)}>
                       {q}
                     </button>
