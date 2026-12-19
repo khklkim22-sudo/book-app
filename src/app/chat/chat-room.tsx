@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpIcon } from "lucide-react";
+import { ArrowUpIcon, BookIcon } from "lucide-react";
 import { cn } from "cn";
 
 import { BookCover } from "@/components/book-cover";
+import { BookPickerSheet, type PickerBook } from "@/components/book-picker-sheet";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Card } from "@/components/card";
 import { chipToggleClass } from "@/components/chip-toggle-class";
 import { EmptyState, ErrorState, LoadingState, Skeleton } from "@/components/screen-states";
@@ -31,7 +33,10 @@ type Message =
 
 type Pending = { question: string; error?: string };
 
-// AI 대화 본문 (PRD F9, UI.md 6장): 제목 줄(남은 횟수 배지) + 말풍선 대화 + 입력 줄.
+/** 책 하나의 밑줄(quote 있는 기록)·메모(thought 있는 기록) 수 (PRD F23 숫자 줄) */
+export type BookCounts = { quotes: number; memos: number };
+
+// AI 대화 본문 (PRD F9·F23, UI.md 6장): 제목 줄(남은 횟수 배지) + 책 고르기 줄 + 말풍선 대화 + 입력 줄.
 // 대화는 이 화면에만 있고 저장하지 않는다. 화면을 떠나면 사라진다
 export function ChatRoom({
   quoteCount,
@@ -39,6 +44,8 @@ export function ChatRoom({
   hasNotes,
   initialRemaining,
   initialQuestion = "",
+  books,
+  bookCounts,
 }: {
   quoteCount: number;
   memoCount: number;
@@ -46,6 +53,10 @@ export function ChatRoom({
   initialRemaining: number;
   /** 입력창에 미리 채워 둘 질문(회고 카드 [AI와 돌아보기]). 채우기만 하고 보내지 않는다 */
   initialQuestion?: string;
+  /** 책 고르기 목록 (PRD F23) */
+  books: PickerBook[];
+  /** 책 id → 밑줄·메모 수. 기록이 없는 책은 없음 */
+  bookCounts: Record<string, BookCounts>;
 }) {
   const [remaining, setRemaining] = useState(initialRemaining);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -53,6 +64,10 @@ export function ChatRoom({
   const [pending, setPending] = useState<Pending | null>(null);
   const [sending, setSending] = useState(false);
   const [input, setInput] = useState(initialQuestion);
+  // 고른 책 id. null = 전체 책 (PRD F23, 처음엔 전체)
+  const [bookId, setBookId] = useState<string | null>(null);
+  // 대화가 있을 때 다른 책을 고르면 확인창을 띄우고, 고른 책을 여기 잠시 둔다
+  const [pickToConfirm, setPickToConfirm] = useState<{ id: string | null } | null>(null);
   const nextId = useRef(1);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -99,26 +114,62 @@ export function ChatRoom({
   }
 
   const canType = hasNotes && remaining > 0;
+  const book = bookId ? books.find((b) => b.id === bookId) : undefined;
+  const counts = book ? (bookCounts[book.id] ?? { quotes: 0, memos: 0 }) : { quotes: quoteCount, memos: memoCount };
+
+  // 책 바꾸기: 대화를 비우고 새로 시작 (PRD F23)
+  function switchBook(id: string | null) {
+    setBookId(id);
+    setMessages([]);
+    setPending(null);
+  }
+
+  function pickBook(id: string | null) {
+    if (id === bookId) return;
+    if (messages.length > 0 || pending) setPickToConfirm({ id });
+    else switchBook(id);
+  }
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="text-title">내 기록과 대화</h1>
-          {/* 0회여도 경고색을 쓰지 않는다 */}
-          <span
-            className={cn(
-              "shrink-0 rounded-lg px-2 py-1 text-sub",
-              remaining > 0 ? "bg-accent-bg text-accent-text" : "bg-track text-text-sub",
-            )}
-          >
-            오늘 {remaining}회 남음
-          </span>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="text-title">내 기록과 대화</h1>
+            {/* 0회여도 경고색을 쓰지 않는다 */}
+            <span
+              className={cn(
+                "shrink-0 rounded-lg px-2 py-1 text-sub",
+                remaining > 0 ? "bg-accent-bg text-accent-text" : "bg-track text-text-sub",
+              )}
+            >
+              오늘 {remaining}회 남음
+            </span>
+          </div>
+          <p className="text-sub text-text-sub">
+            {!book
+              ? `밑줄 ${counts.quotes}개 · 메모 ${counts.memos}개에서 찾아 답해요`
+              : counts.quotes + counts.memos > 0
+                ? `이 책의 밑줄 ${counts.quotes}개 · 메모 ${counts.memos}개에서 찾아 답해요`
+                : "아직 기록이 없어 책 소개로 답해요"}
+          </p>
         </div>
-        <p className="text-sub text-text-sub">
-          밑줄 {quoteCount}개 · 메모 {memoCount}개에서 찾아 답해요
-        </p>
+
+        {/* 책 고르기 줄 (PRD F23). 서재에 책이 없으면 없음 */}
+        {books.length > 0 && <ChatBookRow books={books} book={book} onPick={pickBook} disabled={sending} />}
       </div>
+
+      <ConfirmDialog
+        open={pickToConfirm !== null}
+        onOpenChange={(open) => !open && setPickToConfirm(null)}
+        title="다른 책으로 바꿀까요?"
+        description="지금 대화가 사라져요."
+        confirmLabel="바꾸기"
+        confirmVariant="primary"
+        onConfirm={() => {
+          if (pickToConfirm) switchBook(pickToConfirm.id);
+        }}
+      />
 
       {!hasNotes ? (
         <EmptyState
@@ -223,6 +274,55 @@ export function ChatRoom({
         </div>
       )}
     </>
+  );
+}
+
+// 책 고르기 줄 (PRD F23, UI.md 6장): 표지 40×60 · 제목 · 저자 + "변경" → 바텀 시트 "대화할 책"
+function ChatBookRow({
+  books,
+  book,
+  onPick,
+  disabled,
+}: {
+  books: PickerBook[];
+  /** 고른 책. 없으면 전체 책 */
+  book: PickerBook | undefined;
+  onPick: (id: string | null) => void;
+  /** 답을 기다리는 동안은 바꿀 수 없음 */
+  disabled: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Card className="flex items-center gap-3">
+      {book ? (
+        <BookCover src={book.thumbnailUrl} title={book.title} width={40} height={60} className="h-15 w-10 rounded-sm" />
+      ) : (
+        <div className="flex h-15 w-10 shrink-0 items-center justify-center rounded-sm bg-track" aria-hidden>
+          <BookIcon className="size-5 text-text-sub" />
+        </div>
+      )}
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <p className="truncate text-body font-bold">{book ? book.title : "전체 책"}</p>
+        {book && book.authors.length > 0 && (
+          <p className="truncate text-sub text-text-sub">{book.authors.join(", ")}</p>
+        )}
+      </div>
+      <BookPickerSheet
+        open={open}
+        onOpenChange={setOpen}
+        title="대화할 책"
+        trigger={
+          <Button type="button" variant="text" size="text" className="-mr-2 text-primary" disabled={disabled}>
+            변경
+          </Button>
+        }
+        books={books}
+        selectedId={book?.id ?? null}
+        onPick={onPick}
+        allLabel="전체 책"
+      />
+    </Card>
   );
 }
 

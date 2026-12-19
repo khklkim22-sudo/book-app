@@ -3,12 +3,11 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookPlusIcon, CheckIcon, ImageIcon } from "lucide-react";
+import { BookPlusIcon, ImageIcon } from "lucide-react";
 import { toast } from "sonner";
-import { cn } from "cn";
 
 import { BookCover } from "@/components/book-cover";
-import { BottomSheet } from "@/components/bottom-sheet";
+import { BookPickerSheet } from "@/components/book-picker-sheet";
 import { EmotionChipPicker } from "@/components/emotion-chip-picker";
 import { Card } from "@/components/card";
 import { FixedBottomButton } from "@/components/fixed-bottom-button";
@@ -18,8 +17,6 @@ import { TextAreaField } from "@/components/text-area-field";
 import { TextField } from "@/components/text-field";
 import { ModalTopBar } from "@/components/top-bar";
 import { Button, buttonVariants } from "@/components/ui/button";
-
-import { STATUSES } from "@/app/library/book-info";
 
 import { createNote, updateNote } from "./actions";
 import { checkNote, type NoteErrors } from "./check-note";
@@ -308,7 +305,7 @@ function BookPickerRow({
         {book.authors.length > 0 && <p className="line-clamp-1 text-sub text-text-sub">{book.authors.join(", ")}</p>}
       </div>
       {!locked && (
-        <BottomSheet
+        <BookPickerSheet
           open={open}
           onOpenChange={setOpen}
           title="기록할 책"
@@ -317,36 +314,10 @@ function BookPickerRow({
               변경
             </Button>
           }
-        >
-          <ul className="-mx-5 flex max-h-[60dvh] flex-col overflow-y-auto">
-            {books.map((b) => {
-              const selected = b.id === book.id;
-              const status = STATUSES.find((s) => s.value === b.status)?.label;
-              return (
-                <li key={b.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onPick(b.id);
-                      setOpen(false);
-                    }}
-                    aria-current={selected ? true : undefined}
-                    className="flex w-full items-center gap-3 px-5 py-2 text-left active:bg-track"
-                  >
-                    <BookCover src={b.thumbnailUrl} title={b.title} width={52} height={74} className="h-18.5 w-13" />
-                    <div className="flex min-w-0 flex-1 flex-col gap-1">
-                      <p className={cn("line-clamp-2 text-body", selected && "font-bold text-primary")}>{b.title}</p>
-                      <p className="line-clamp-1 text-sub text-text-sub">
-                        {[status, b.authors.join(", ")].filter(Boolean).join(" · ")}
-                      </p>
-                    </div>
-                    {selected && <CheckIcon className="size-5 shrink-0 text-primary" aria-label="선택됨" />}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </BottomSheet>
+          books={books}
+          selectedId={book.id}
+          onPick={(id) => id && onPick(id)}
+        />
       )}
     </Card>
   );
