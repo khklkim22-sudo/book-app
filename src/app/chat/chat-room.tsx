@@ -34,9 +34,10 @@ const BOOK_SUGGESTED_QUESTIONS = [
 
 type Message =
   | { id: number; role: "user"; text: string }
-  | { id: number; role: "assistant"; text: string; evidence: EvidenceCard[] };
+  | { id: number; role: "assistant"; text: string; evidence: EvidenceCard[]; usedIntro: boolean };
 
-type Pending = { question: string; error?: string };
+// error: 실패 이유([다시 시도]), empty: 고른 책에 이야기할 내용이 없음(PRD F23, [밑줄·메모 추가])
+type Pending = { question: string; error?: string; empty?: boolean };
 
 /** 책 하나의 밑줄(quote 있는 기록)·메모(thought 있는 기록) 수 (PRD F23 숫자 줄) */
 export type BookCounts = { quotes: number; memos: number };
@@ -106,6 +107,10 @@ export function ChatRoom({
         setPending(null);
         return;
       }
+      if (result.reason === "empty") {
+        setPending({ question: q, empty: true });
+        return;
+      }
       setPending({ question: q, error: result.message });
       return;
     }
@@ -113,13 +118,21 @@ export function ChatRoom({
     setMessages((prev) => [
       ...prev,
       { id: nextId.current++, role: "user", text: q },
-      { id: nextId.current++, role: "assistant", text: result.answer, evidence: result.evidence },
+      {
+        id: nextId.current++,
+        role: "assistant",
+        text: result.answer,
+        evidence: result.evidence,
+        usedIntro: result.usedIntro,
+      },
     ]);
     setPending(null);
   }
 
-  const canType = hasNotes && remaining > 0;
   const book = bookId ? books.find((b) => b.id === bookId) : undefined;
+  // 기록이 하나도 없어도 책을 고르면 책 소개로 대화할 수 있다 (PRD F23)
+  const canChat = hasNotes || !!book;
+  const canType = canChat && remaining > 0;
   const counts = book ? (bookCounts[book.id] ?? { quotes: 0, memos: 0 }) : { quotes: quoteCount, memos: memoCount };
 
   // 책 바꾸기: 대화를 비우고 새로 시작 (PRD F23)
@@ -176,7 +189,7 @@ export function ChatRoom({
         }}
       />
 
-      {!hasNotes ? (
+      {!canChat ? (
         <EmptyState
           title="기록이 쌓이면 AI와 이야기할 수 있어요"
           description="밑줄이나 메모를 남기면 그 기록에서 찾아 답해요."
@@ -208,14 +221,29 @@ export function ChatRoom({
             m.role === "user" ? (
               <UserBubble key={m.id} text={m.text} />
             ) : (
-              <AssistantBubble key={m.id} text={m.text} evidence={m.evidence} />
+              <AssistantBubble key={m.id} text={m.text} evidence={m.evidence} usedIntro={m.usedIntro} />
             ),
           )}
 
           {pending && (
             <>
               <UserBubble text={pending.question} />
-              {pending.error ? (
+              {pending.empty && book ? (
+                <Card className="p-0">
+                  <EmptyState
+                    title="이 책은 아직 이야기할 내용이 없어요"
+                    description="밑줄이나 메모를 남기면 그 기록으로 답해 드려요."
+                    action={
+                      <Link
+                        href={`/notes/new?book=${book.id}`}
+                        className={buttonVariants({ variant: "secondary" })}
+                      >
+                        밑줄·메모 추가
+                      </Link>
+                    }
+                  />
+                </Card>
+              ) : pending.error ? (
                 <Card className="p-0">
                   <ErrorState
                     title="답을 만들지 못했어요"
@@ -242,7 +270,7 @@ export function ChatRoom({
         </div>
       )}
 
-      {hasNotes && (
+      {canChat && (
         <div className="fixed inset-x-0 bottom-21 z-40 mx-auto max-w-app bg-bg px-5 py-3">
           {canType ? (
             <form
@@ -341,7 +369,16 @@ function UserBubble({ text }: { text: string }) {
   );
 }
 
-function AssistantBubble({ text, evidence }: { text: string; evidence: EvidenceCard[] }) {
+function AssistantBubble({
+  text,
+  evidence,
+  usedIntro,
+}: {
+  text: string;
+  evidence: EvidenceCard[];
+  /** 카카오 책 소개를 참고한 답 (PRD F23) */
+  usedIntro: boolean;
+}) {
   const [showAll, setShowAll] = useState(false);
   const shown = showAll ? evidence : evidence.slice(0, FIRST_EVIDENCE);
   const hidden = evidence.length - shown.length;
@@ -349,6 +386,7 @@ function AssistantBubble({ text, evidence }: { text: string; evidence: EvidenceC
   return (
     <Card className="flex flex-col gap-3">
       <p className="text-body break-words whitespace-pre-line">{text}</p>
+      {usedIntro && <p className="text-sub text-text-sub">책 소개(카카오)도 참고했어요</p>}
       {evidence.length > 0 && (
         <>
           <p className="text-sub text-text-sub">근거 기록</p>

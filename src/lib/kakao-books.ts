@@ -76,3 +76,36 @@ export async function searchBooks(query: string): Promise<BookSearchResult[]> {
       thumbnailUrl: pickThumbnail(d.thumbnail),
     }));
 }
+
+// 책 소개 글자 수 상한. 카카오 소개는 보통 짧지만 혹시 긴 글이 와도 Claude에 보내는 양을 묶어 둔다
+const MAX_INTRO = 1000;
+
+// 카카오 책 소개(contents) 한 개 (PRD F23 AI 대화). ISBN으로만 찾는다(제목으로 찾으면 다른 책이 걸릴 수 있음).
+// 실패·시간 초과·소개 없음이면 null: AI 대화는 책 소개 없이 계속한다
+export async function getBookIntro(isbn: string): Promise<string | null> {
+  const key = process.env.KAKAO_REST_API_KEY;
+  const compact = toIsbn(isbn);
+  if (!key || !compact) return null;
+
+  const url = new URL("https://dapi.kakao.com/v3/search/book");
+  url.searchParams.set("query", compact);
+  url.searchParams.set("target", "isbn");
+  url.searchParams.set("size", "1");
+
+  try {
+    const res = await fetch(url, {
+      headers: { Authorization: `KakaoAK ${key}` },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) {
+      console.error("카카오 책 소개 실패: HTTP", res.status);
+      return null;
+    }
+    const data: { documents: { contents?: string }[] } = await res.json();
+    const intro = data.documents[0]?.contents?.trim() ?? "";
+    return intro === "" ? null : intro.slice(0, MAX_INTRO);
+  } catch (error) {
+    console.error("카카오 책 소개 실패", error);
+    return null;
+  }
+}
